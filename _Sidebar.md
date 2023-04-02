@@ -1,6 +1,6 @@
 * [**Home**](.)
 * **Getting Started**
-  * [AloStreamConfig and AloStream](alostreamconfig-and-alostream)
+  * [AloStreamConfig and AloStream](getting-started/AloStreamConfig-and-AloStream.md)
   * [AloFlux Transforms](aloflux-transforms)
   * [Alo and AloDecorator](alo-and-alodecorator)
   * [ConfigSource](configsource)
