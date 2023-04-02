@@ -1,0 +1,216 @@
+For the vast majority of use cases, regardless of the source or destination of the messages in your pipeline, `AloFlux` is the reactive type that Atleon users will operate on. Let's go over some of the most common use cases:
+
+### Computationally-Bound Message Transforms
+One of the most simple message pipelines you can have is a pipeline that simply transforms messages to something else and sends it somewhere. In this case, the application service we delegate to has a method like `String transform(String message);`. So this stream simply maps the values on Kafka ConsumerRecords to some other value and sends them to a destination Kafka topic.
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .map(record -> config.getService().transform(record.value()))
+            .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+}
+```
+
+### I/O-Bound Message Transforms with Non-blocking Types
+A slightly more complex transform is one that requires I/O. In this case, the transformation is (typically) I/O-bound, and the service we delegate to will reflect that by updating its method to the form `Mono<String> transform(String message);`.
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .concatMap(record -> config.getService().transform(record.value()))
+            .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+}
+```
+
+In this case, we have switched `.map` for `.concatMap` to account for the fact that the application service returns a reactive type.
+
+Other non-blocking types, like `CompletableFuture`, can be wired in the same way. Let's say our service's method is updated to the form `CompletableFuture<String> transform(String message);`:
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .concatMap(record -> Mono.fromFuture(config.getService().transform(record.value())))
+            .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+}
+```
+
+### I/O Bound Message Transforms with blocking Types
+In many cases, the code we delegate to may be I/O bound, but not modeled with non-blocking types. These transforms can also be wired in to our stream, however the processing must be isolated on a [Scheduler](https://projectreactor.io/docs/core/release/api/reactor/core/scheduler/Scheduler.html) (from [Schedulers](https://projectreactor.io/docs/core/release/api/reactor/core/scheduler/Schedulers.html)) designed for blocking operations.
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .publishOn(Schedulers.boundedElastic())
+            .map(record -> config.getService().transform(record.value()))
+            .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+}
+```
+
+### Concurrency
+With I/O bound pipelines, it is frequently desirable to be able to make processing concurrent. In the previous examples, we were effectively processing with a concurrency of one. With Atleon, we can increase processing concurrency using "grouping":
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .groupByStringHash(ConsumerRecord::key, config.getConcurrency())
+            .map(consumerRecords -> transform(consumerRecords, config))
+            .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+    
+    private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
+        return consumerRecords.concatMap(record -> config.getService().transform(record.value()));
+    }
+}
+```
+The grouping in our case is through `groupByStringHash`. This operator extracts the String value of each ConsumerRecord's key and hashes it in to one of a configurable number (`config.getConcurrency()`) of processing "rails". For readability, we have extracted the transform method that will operate on each of the resulting rails by applying the same transform we were doing earlier.
+
+The previous example assumed an application service that returns a reactive type. The following shows what's necessary to correct the `transform` method for invoking a blocking signature (`String transform(String message);`):
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    /* Commented out for brevity */
+
+    private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
+        return consumerRecords.publishOn(Schedulers.boundedElastic())
+            .map(record -> config.getService().transform(record.value()));
+    }
+}
+```
+Isolating the blocking transform call is especially important in this case such that the main Receiver thread does not get blocked while emitting messages on any given processing rail.
+
+### Microbatching
+Another common way to make message processing pipelines more elastic and efficient is to apply "microbatching". Microbatching in a message processing pipeline is achieved when we can configure it to "Buffer messages up to size *N* or within time window *T* and emit each batch for processing". With Atleon, microbatching is accomplished with the `.bufferTimeout` operator. The following example assumes our application service's signature has been updated for batch processing (`Flux<String> transformMany(List<String> messages);`):
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .mapNotNull(ConsumerRecord::value)
+            .bufferTimeout(config.getBatchSize(), config.getBatchDuration())
+            .concatMap(batch -> config.getService().transformMany(batch), Integer.MAX_VALUE)
+            .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+}
+```
+Note that it is recommended to explicitly set the prefetch after a `.bufferTimeout` to `Integer.MAX_VALUE`.
+
+For completeness, here's an example where the application service has a blocking signature (`List<String> transformMany(List<String> messages);`):
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .mapNotNull(ConsumerRecord::value)
+            .bufferTimeout(config.getBatchSize(), config.getBatchDuration())
+            .publishOn(Schedulers.boundedElastic(), Integer.MAX_VALUE)
+            .flatMapCollection(batch -> config.getService().transformMany(batch))
+            .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+}
+```
+
+### Concurrency + Microbatching
+In some cases, it may be desirable to combine concurrency with microbatching:
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .groupByStringHash(ConsumerRecord::key, config.getConcurrency())
+            .map(consumerRecords -> transform(consumerRecords, config))
+            .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+    
+    private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
+        return consumerRecords.bufferTimeout(config.getBatchSize(), config.getBatchDuration())
+            .concatMap(record -> config.getService().transform(record.value()), Integer.MAX_VALUE);
+    }
+}
+```
+We can also update the `transform` method if you are delegating to an I/O-Bound application service with a blocking signature:
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    /* Commented out for brevity */
+
+    private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
+        return consumerRecords.bufferTimeout(config.getBatchSize(), config.getBatchDuration())
+            .publishOn(Schedulers.boundedElastic(), Integer.MAX_VALUE)
+            .map(record -> config.getService().transform(record.value()));
+    }
+}
+```
