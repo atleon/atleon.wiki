@@ -8,7 +8,7 @@
   * [Kafka](Kafka)
   * [RabbitMQ](RabbitMQ)
   * [AWS SQS](AWS-SQS)
-* **Application Binding**
+* [**Application Binding**](Application-Binding)
   * [Spring](Spring)
 * **Observability**
   * [Micrometer Metrics](Micrometer-Metrics)

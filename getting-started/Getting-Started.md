@@ -27,3 +27,7 @@ Example Maven dependenices look like the following:
 ### AloStreamConfig and AloStream
 After adding Atleon dependencies to your project, the next step is to define your processing pipeline(s). See [AloStreamConfig and AloStream](AloStreamConfig-and-AloStream) for more details.
 
+Atleon processing pipelines are typically defined in terms of operations on `AloFlux`. Common transforms are documented in [AloFlux Transforms](AloFlux-Transforms)
+
+### Application Binding
+After building your Stream config and definition, you just need to wire both in to your application's lifecycle. See [Application Binding](Application-Binding) for more details.
