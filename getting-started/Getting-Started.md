@@ -1,3 +1,5 @@
+Before using Atleon, you should be familiar with [Reactive Streams](https://www.reactive-streams.org/) and [Project Reactor](https://projectreactor.io/).
+
 Building message processing pipelines with Atleon involves the following steps:
 1. Add necessary Atleon dependencies
 2. Implement `AloStreamConfig` and construct the implementation with everything it needs to build/access your message processing resources
