@@ -8,6 +8,8 @@
   * [Kafka](Kafka)
   * [RabbitMQ](RabbitMQ)
   * [AWS SQS](AWS-SQS)
+* **Application Binding**
+  * [Spring](Spring)
 * **Observability**
   * [Micrometer Metrics](Micrometer-Metrics)
   * [Opentracing Tracing](Opentracing-Tracing)

@@ -1,7 +1,7 @@
 For the vast majority of use cases, regardless of the source or destination of the messages in your pipeline, `AloFlux` is the reactive type that Atleon users will operate on. Let's go over some of the most common use cases:
 
 ### Computationally-Bound Message Transforms
-One of the most simple message pipelines you can have is a pipeline that simply transforms messages to something else and sends it somewhere. In this case, the application service we delegate to has a method like `String transform(String message);`. So this stream simply maps the values on Kafka ConsumerRecords to some other value and sends them to a destination Kafka topic.
+One of the most simple message pipelines you can have is a pipeline that simply transforms messages to something else and sends it somewhere. In this case, the application service we delegate to has a method like `String transform(String message);`. The following stream simply maps the values on Kafka ConsumerRecords to some other value, filters for non-empty results, and sends the results to a destination Kafka topic.
 
 ```java
 public class MyStream extends AloStream<MyStreamConfig> {
@@ -13,6 +13,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
         return config.buildKafkaMessageReceiver()
             .receiveAloRecords(config.getSourceTopic())
             .map(record -> config.getService().transform(record.value()))
+            .filter(result -> result.length() > 0)
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
@@ -22,7 +23,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
 ```
 
 ### I/O-Bound Message Transforms with Non-blocking Types
-A slightly more complex transform is one that requires I/O. In this case, the transformation is (typically) I/O-bound, and the service we delegate to will reflect that by updating its method to the form `Mono<String> transform(String message);`.
+A slightly more complex transform is one that requires I/O. In this case, the transformation is (typically) I/O-bound, and the service we delegate to will reflect that by updating its method to the form `Mono<String> transform(String message);` (note that we'll assume our transform will produce non-empty results from now on and remove the `.filter`).
 
 ```java
 public class MyStream extends AloStream<MyStreamConfig> {
@@ -87,7 +88,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
 ```
 
 ### Concurrency
-With I/O bound pipelines, it is frequently desirable to be able to make processing concurrent. In the previous examples, we were effectively processing with a concurrency of one. With Atleon, we can increase processing concurrency using "grouping":
+With I/O bound pipelines, it is frequently desirable to be able to increase processing concurrency. In the previous examples, we were effectively processing with a concurrency of one. With Atleon, we can increase processing concurrency using "grouping":
 
 ```java
 public class MyStream extends AloStream<MyStreamConfig> {
