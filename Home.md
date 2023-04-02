@@ -8,4 +8,4 @@ By using Project Reactor as the foundation of building message processing pipeli
 * Infrastructural Interoperability (Kafka, RabbitMQ, etc.)
 * Reactive Streams Interoperability (Project Reactor, [ReactiveX/RxJava](https://github.com/ReactiveX/RxJava), etc.)
 
-On top of the above advantages, Atleon aims to guarantee "At Least Once" processing, even in the face of asynchronous boundaries which are inherent to reactive pipelines. This is a nuanced and tricky challenge that Atleon users are afforded the luxury of not needing to explicitly handle nor think about. This is accomplished through an abstraction called `Alo` (**A**t **l**east **o**nce), which you can learn more about [here](Alo-and-Alodecorator).
+On top of the above advantages, Atleon aims to guarantee "At Least Once" processing, even in the face of asynchronous boundaries which are inherent to reactive pipelines. This is a nuanced and tricky challenge that Atleon users are afforded the luxury of not needing to explicitly handle nor think about. This is accomplished through an abstraction called `Alo` (**A**t **l**east **o**nce), which you can learn more about [here](Alo,-AloFlux,-and-Alodecorator).
