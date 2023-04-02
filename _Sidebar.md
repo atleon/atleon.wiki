@@ -1,5 +1,5 @@
 * [**Home**](.)
-* **Getting Started**
+* [**Getting Started**](Getting-Started)
   * [AloStreamConfig and AloStream](AloStreamConfig-and-AloStream)
   * [AloFlux Transforms](AloFlux-Transforms)
   * [Alo and AloDecorator](Alo-and-AloDecorator)
