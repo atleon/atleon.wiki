@@ -1,5 +1,3 @@
-# `AloStreamConfig` and `AloStream`
-
 The main entry point into Atleon is through [AloStreamConfig](../tree/main/core/src/main/java/io/atleon/core/AloStreamConfig.java) and [AloStream](../tree/main/core/src/main/java/io/atleon/core/AloStream.java).
 
 * `AloStreamConfig` is the interface used to configure and build the resources needed to define a message processing pipeline
