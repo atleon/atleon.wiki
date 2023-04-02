@@ -2,7 +2,7 @@
 * [**Getting Started**](Getting-Started)
   * [AloStreamConfig and AloStream](AloStreamConfig-and-AloStream)
   * [AloFlux Transforms](AloFlux-Transforms)
-  * [Alo and AloDecorator](Alo-and-AloDecorator)
+  * [Alo, AloFlux, and AloDecorator](Alo,AloFlux,-and-AloDecorator)
   * [ConfigSource](ConfigSource)
 * [**Message Broker Integrations**](Message-Broker-Integrations)
   * [Kafka](Kafka)
