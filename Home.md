@@ -1,1 +1,1 @@
-Welcome to the atleon wiki!
+Welcome to the Atleon wiki!
