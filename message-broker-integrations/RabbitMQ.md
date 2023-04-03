@@ -1,5 +1,7 @@
 Atleon provides an out-of-the-box integration with [RabbitMQ](https://www.rabbitmq.com/)
 
+RabbitMQ resources are created using instances of [RabbitMQConfigSource](../tree/main/rabbitmq/src/main/java/io/atleon/rabbitmq/RabbitMQConfigSource.java)
+
 ## Receiving
 In order to receive messages from RabbitMQ, you will need to construct an [AloRabbitMQReciever](../tree/main/rabbitmq/src/main/java/io/atleon/rabbitmq/AloRabbitMQReceiver.java). `AloRabbitMQReceiver` is backed by a RabbitMQ [ConnectionFactory](https://javadoc.io/doc/com.rabbitmq/amqp-client/latest/com/rabbitmq/client/ConnectionFactory.html) which is configured using [ConnectionFactoryConfigurator](https://javadoc.io/doc/com.rabbitmq/amqp-client/latest/com/rabbitmq/client/ConnectionFactoryConfigurator.html). As such, all configurations supported by the Configurator are supported for configuring receiving.
 

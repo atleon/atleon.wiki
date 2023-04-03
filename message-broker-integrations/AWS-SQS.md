@@ -1,19 +1,21 @@
 Atleon provides an out-of-the-box integration with [AWS' SQS](https://aws.amazon.com/sqs/).
 
+SQS resources are created using instances of [SqsConfigSource](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/SqsConfigSource.java)
+
 ## Receiving
 In order to receive messages from SQS, you will need to construct an [AloSqsReceiver](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/AloSqsReceiver.java). `AloSqsReceiver` is backed by [SqsAsyncClient](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/sqs/SqsAsyncClient.html) and Atleon exposes properties through which that client can be configured.
 
 The following table shows the common configurations for building an `AloSqsReceiver`:
 
-| Configuration                       | Description                                                                                                                                    | Example Value(s)                             |
-|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
-| `aws.region`                        | The region to target for SQS consumption                                                                                                       | `"us-east-1"`                                |
-| `aws.credentials.provider.type`     | Configures the source of AWS credentials                                                                                                       | `"default"`, `"static"`                      |
-| `aws.credentials.type`              | Configures type of statically provided credentials                                                                                             | `"basic"`, `"session"`                       |
-| `aws.credentials.access.key.id`     | Statically provided AWS Access Key ID                                                                                                          | `"AKIAIOSFODNN7EXAMPLE"`                     |
-| `aws.credentials.secret.access.key` | Statically provided AWS Access Key ID                                                                                                          | `"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"` |
-| `sqs.endpoint.override`             | URI override of SQS endpoint to hit                                                                                                            | `"sqs.us-east-1.amazonaws.com"`              |
-| `sqs.sender.body.deserializer`      | Implementation of [BodyDeserializer](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/BodyDeserializer) used to deserialize message bodies | `"io.atleon.aws.sqs.StringBodyDeserializer"` |
+| Configuration                       | Description                                                                                                                                         | Example Value(s)                             |
+|-------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
+| `aws.region`                        | The region to target for SQS consumption                                                                                                            | `"us-east-1"`                                |
+| `aws.credentials.provider.type`     | Configures the source of AWS credentials                                                                                                            | `"default"`, `"static"`                      |
+| `aws.credentials.type`              | Configures type of statically provided credentials                                                                                                  | `"basic"`, `"session"`                       |
+| `aws.credentials.access.key.id`     | Statically provided AWS Access Key ID                                                                                                               | `"AKIAIOSFODNN7EXAMPLE"`                     |
+| `aws.credentials.secret.access.key` | Statically provided AWS Access Key ID                                                                                                               | `"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"` |
+| `sqs.endpoint.override`             | URI override of SQS endpoint to hit                                                                                                                 | `"sqs.us-east-1.amazonaws.com"`              |
+| `sqs.sender.body.deserializer`      | Implementation of [BodyDeserializer](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/BodyDeserializer.java) used to deserialize message bodies | `"io.atleon.aws.sqs.StringBodyDeserializer"` |
 
 Example construction of `AloSqsReceiver`:
 ```java
@@ -42,15 +44,15 @@ In order to send messages to SQS, you will need to construct an [AloSqsSender](.
 
 The following table shows the common configurations for building an `AloSqsSender`:
 
-| Configuration                       | Description                                                                                                                              | Example Value(s)                             |
-|-------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
-| `aws.region`                        | The region to target for SQS consumption                                                                                                 | `"us-east-1"`                                |
-| `aws.credentials.provider.type`     | Configures the source of AWS credentials                                                                                                 | `"default"`, `"static"`                      |
-| `aws.credentials.type`              | Configures type of statically provided credentials                                                                                       | `"basic"`, `"session"`                       |
-| `aws.credentials.access.key.id`     | Statically provided AWS Access Key ID                                                                                                    | `"AKIAIOSFODNN7EXAMPLE"`                     |
-| `aws.credentials.secret.access.key` | Statically provided AWS Access Key ID                                                                                                    | `"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"` |
-| `sqs.endpoint.override`             | URI override of SQS endpoint to hit                                                                                                      | `"sqs.us-east-1.amazonaws.com"`              |
-| `sqs.sender.body.serializer`        | Implementation of [BodySerializer](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/BodySerializer) used to serialize message bodies | `"io.atleon.aws.sqs.StringBodySerializer"`   |
+| Configuration                       | Description                                                                                                                                   | Example Value(s)                             |
+|-------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------|
+| `aws.region`                        | The region to target for SQS consumption                                                                                                      | `"us-east-1"`                                |
+| `aws.credentials.provider.type`     | Configures the source of AWS credentials                                                                                                      | `"default"`, `"static"`                      |
+| `aws.credentials.type`              | Configures type of statically provided credentials                                                                                            | `"basic"`, `"session"`                       |
+| `aws.credentials.access.key.id`     | Statically provided AWS Access Key ID                                                                                                         | `"AKIAIOSFODNN7EXAMPLE"`                     |
+| `aws.credentials.secret.access.key` | Statically provided AWS Access Key ID                                                                                                         | `"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"` |
+| `sqs.endpoint.override`             | URI override of SQS endpoint to hit                                                                                                           | `"sqs.us-east-1.amazonaws.com"`              |
+| `sqs.sender.body.serializer`        | Implementation of [BodySerializer](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/BodySerializer.java) used to serialize message bodies | `"io.atleon.aws.sqs.StringBodySerializer"`   |
 
 Example construction of `AloSqsReceiver`:
 ```java

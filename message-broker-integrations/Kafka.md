@@ -1,5 +1,7 @@
 Atleon provides an out-of-the-box integration with [Kafka](https://kafka.apache.org/).
 
+Kafka resources are created using instances of [KafkaConfigSource](../tree/main/kafka/src/main/java/io/atleon/kafka/KafkaConfigSource.java)
+
 ## Receiving
 In order to receive messages from Kafka, you will need to construct an [AloKafkaReceiver](/tree/main/kafka/src/main/java/io/atleon/kafka/AloKafkaReceiver.java). `AloKafkaReceiver` is backed by a [Kafka Consumer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/KafkaConsumer.html) and can be configured with all of the natively supported configs from [ConsumerConfig](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/ConsumerConfig.html).
 
