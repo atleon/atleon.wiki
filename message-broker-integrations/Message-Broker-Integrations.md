@@ -13,4 +13,6 @@ Each supported infrastructure is associated with a specific extension of `Config
 
 All Receiver implementations expose methods for creating `AloFlux` exposing native types.
 
-All Sender implementations expose methods for sending single messages at a time, sending `Publisher` of `Alo` items (which an `AloFlux` is), as well as sending `Publisher` of non-`Alo` items.
+All Sender implementations expose methods for sending single messages at a time, sending `Publisher` of `Alo` items (which an `AloFlux` is), as well as sending `Publisher` of non-`Alo` items. Sending results in a `Publisher` of [SenderResult](../tree/main/core/src/main/java/io/atleon/core/SenderResult.java) which must be subscribed to in order for messages to actually be sent. 
+
+Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java)

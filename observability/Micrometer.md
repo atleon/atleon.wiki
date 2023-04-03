@@ -38,3 +38,9 @@ Each metric has a `type` indicating the message broker type being consumed from.
 | Kafka    | `kafka`    | `client`: The client ID of the stream<br>`topic`: The topic from which a message comes from |
 | RabbitMQ | `rabbitmq` | `queue`: The name of the queue from which a message comes from                              |
 | AWS SQS  | `sqs`      | `queueUrl`: The URL of the queue from which a message comes from                            |
+
+### Native Infrastructure metrics
+The `atleon-micrometer` module also provides bridges for certain native metrics.
+
+#### Kafka
+For both sending and receiving, you can configure [AloKafkaMetricsReporter](../tree/main/micrometer/src/main/java/io/atleon/micrometer/AloKafkaMetricsReporter.java) under `metric.reporters` for your Receiver and Sender configs. This will cause 

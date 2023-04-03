@@ -50,7 +50,7 @@ The following table shows all of the **required** configurations for building an
 
 Example construction of `AloKafkaSender`:
 ```java
-import io.atleon.kafka.AloKafkaReceiver;
+import io.atleon.kafka.AloKafkaSender;
 import io.atleon.kafka.KafkaConfigSource;
 import org.apache.kafka.clients.CommonClientConfigs;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -68,4 +68,6 @@ public class Example {
 }
 ```
 
-Once you have an `AloKafkaSender`, you can use any of its `send*` methods to send a Publisher of Kafka data, resulting in a `Publisher` of [SenderResult](../tree/main/core/src/main/java/io/atleon/core/SenderResult.java). Note that, when used with an `AloFlux`, users should use one of the `sendAlo*` methods (vs. `send*` methods)
+Once you have an `AloKafkaSender`, you can use its `send*` methods to send a single message at a time, send a `Publisher` of `Alo` items referencing Kafka data (which an `AloFlux` is), as well as send `Publisher` of non-`Alo` items. Sending results in a `Publisher` of [KafkaSenderResult](../tree/main/kafka/src/main/java/io/atleon/kafka/KafkaSenderResult.java) which must be subscribed to in order for messages to actually be sent. 
+
+Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java)
