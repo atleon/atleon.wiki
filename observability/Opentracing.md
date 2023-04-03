@@ -1,0 +1,36 @@
+You can decorate the processing of data in your message processing pipelines using the [TracingAlo](../tree/main/opentracing/src/main/java/io/atleon/opentracing/TracingAlo.java) decoration. This decoration causes traces concerning `Alo` operations to be exported through Micrometer and is available through the following dependency:
+
+```xml
+<dependencies>
+    <dependency>
+        <groupId>io.atleon</groupId>
+        <artifactId>atleon-opentracing</artifactId>
+        <version>${atleon.version}</version>
+    </dependency>
+</dependencies>
+```
+
+It is possible to have Opentracing decoration automatically applied to `Alo` items by including the following auto decoration dependency:
+
+```xml
+<dependencies>
+    <dependency>
+        <groupId>io.atleon</groupId>
+        <artifactId>atleon-opentracing-auto</artifactId>
+        <version>${atleon.version}</version>
+        <scope>runtime</scope>
+    </dependency>
+</dependencies>
+```
+
+### Tracing Behavior
+Each received message is treated as its own context and will have a `Span` associated with it. That `Span` will be activated upon entry to any given mapping operation and deactivated on exit. The same span is propagated with each message transformation, including one-to-one mappings and one-to-many ("fan-out") operations. With "fan-in" operations, such as deduplication or microbatching, a *new* span is created (when more than one message is fanned in) with each of the originating messages' spans linked as parents of the fan-in span.
+
+### Exported Span Names and Tags
+The exported span names and tags are based on the message broker infrastructure being consumed from:
+
+| Broker   | Span Name                 | Tags                                                                                                                                                                                                                                                                                         |
+|----------|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Kafka    | `atleon.kafka.consume`    | `client`: The client ID of the stream<br>`group`: The consumer group ID used by the stream<br>`topic`: The topic from which a message comes from<br>`partition`: The partition in the topic from which a message comes from<br>`offset`: The offset of the received message in its partition |
+| RabbitMQ | `atleon.rabbitmq.consume` | `queue`: The name of the queue from which a message comes from<br>`exchange`: The exchange the message was sent to<br>`routingKey`: The routing key that was used to send the message                                                                                                        |
+| AWS SQS  | `awtleon.aws.sqs.consume` | `queueUrl`: The URL of the queue from which a message comes from<br>`receiptHandle`: The receipt handle of the received message<br>`messageId`: The ID of the received message                                                                                                               |

@@ -12,5 +12,5 @@
 * [**Application Binding**](Application-Binding)
   * [Spring](Spring)
 * [**Observability**](Observability)
-  * [Micrometer Metrics](Micrometer-Metrics)
-  * [Opentracing Tracing](Opentracing-Tracing)
+  * [Micrometer](Micrometer)
+  * [Opentracing](Opentracing)
