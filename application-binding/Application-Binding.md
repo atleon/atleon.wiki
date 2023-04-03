@@ -1,3 +1,11 @@
 After creating your `AloStreamConfig` and `AloStream`, the last thing to do is to wire it into your application's lifecycle.
 
-This section covers integration with supported common application frameworks.
+### Supported Application Frameworks and Features
+The following frameworks and associated functionalities are supported by Atleon out-of-the-box
+
+| Framework        | Stream Lifecycle | REST management |
+|------------------|:----------------:|:---------------:|
+| [Spring](Spring) |        ✅         |        ✅        |
+
+* **Stream Lifecycle**: Registered streams are started with the application and stopped when the application shuts down
+* **REST management**: Atleon resources (i.e. Streams) are manageable (access state, start, stop) through REST API

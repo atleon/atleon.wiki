@@ -40,6 +40,8 @@ public class MyStreamConfig implements AloStreamConfig {
     ) {
         this.sourceKafkaConfig = sourceKafkaConfig;
         this.destinationKafkaConfig = destinationKafkaConfig;
+        this.sourceTopic = sourceTopic;
+        this.destinationTopic = destinationTopic;
         this.service = service;
     }
 
