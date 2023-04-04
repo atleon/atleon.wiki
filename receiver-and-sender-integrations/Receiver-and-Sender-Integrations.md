@@ -1,6 +1,4 @@
-As Atleon is mainly targeted at infinite message processing pipelines, we provide several out-of-the-box integrations with some of the most popular message broker infrastructures.
-
-Integration with message brokers for receiving and sending messages is done through `Alo*Receiver` and `Alo*Sender` implementations. The following table shows currently supported broker infrastructure functionalities:
+Receiving and sending messages to/from message brokers with Atleon is done with `Alo*Receivers` and `Alo*Senders`. Atleon provides several out-of-the-box integrations with some of the most popular message broker infrastructures, as shown in the table below:
 
 | Broker Infrastructure | Receiving | Sending |
 |-----------------------|:---------:|:-------:|

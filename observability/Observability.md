@@ -1,6 +1,6 @@
 The ability to observe message processing with APM tools is a first class concern in Atleon.
 
-### Decoration
+### Alo Decoration
 One way Atleon provides observability into message processing pipelines is through [Alo decoration](Alo,-AloFlux,-and-AloDecorator#alodecorator). While you can explicitly configure observability decoration through `ConfigSource`, it is also possible to activate automatic observability decoration through "auto-decoration" and including various `-auto` dependencies in your project.
 
 For example, to have your message processing automatically instrumented with metrics through [Micrometer](https://micrometer.io/), just include the following dependency:

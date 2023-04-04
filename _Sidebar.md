@@ -4,7 +4,7 @@
   * [AloFlux Transforms](AloFlux-Transforms)
   * [Alo, AloFlux, and AloDecorator](Alo,-AloFlux,-and-AloDecorator)
   * [ConfigSource](ConfigSource)
-* [**Message Broker Integrations**](Message-Broker-Integrations)
+* [**Receiver and Sender Integrations**](Receiver-and-Sender-Integrations)
   * [Kafka](Kafka)
   * [RabbitMQ](RabbitMQ)
   * [AWS SQS](AWS-SQS)

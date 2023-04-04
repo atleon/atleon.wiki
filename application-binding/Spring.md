@@ -1,15 +1,15 @@
 In order to wire Atleon streams to Spring, we need to bind the appropriate `AloStreamConfig` types to corresponding `AloStream` implementations. This is done through [AloStreamApplicationListener](../tree/main/spring/io/atleon/spring/AloApplicationListener.java).
 
 ### Making AloStreamConfig Discoverable
-You `AloStreamConfig` classes should be registered Spring using standard methods, like annotating with `@Component`:
+You `AloStreamConfig` classes should be registered Spring using standard methods, like annotating with `@AutoConfiguresStream` (or `@org.springframework.stereotype.Component` if you want to bind your Config and Stream manually):
 ```java
 import io.atleon.core.AloStreamConfig;
+import io.atleon.spring.AutoConfigureStream;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
-@Component
+@AutoConfigureStream(MyStream.class)
 public class MyStreamConfig implements AloStreamConfig {
 
     private final Map<String, ?> sourceKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
@@ -41,28 +41,10 @@ public class MyStreamConfig implements AloStreamConfig {
 ```
 
 ### Binding
-There are two ways to bind your stream configs with stream definitions: manually and annotation-driven.
-
-#### Manual Binding
-You can manually bind your Streams to Configs by explicitly declaring `AloStreamApplicationListener` beans:
-
-```java
-import org.springframework.context.ApplicationListener;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.event.ApplicationContextEvent;
-
-public class StreamConfiguration {
-
-    @Bean
-    public ApplicationListener<ApplicationContextEvent> myStreamListener(MyStreamConfig config) {
-        return new AloStreamApplicationListener<>(new MyStream(), config);
-    }
-}
-```
+There are two ways to bind your stream configs with stream definitions: Automatically through annotations and manually.
 
 #### Annotation-Driven Binding
-You can use `@AutoConfigureStream` annotation (as opposed to `@Component` annotation) on your stream configs to configure what stream to bind each config to:
+You can use `@AutoConfigureStream` annotation on your stream configs to configure what stream to bind each config to:
 
 ```java
 import io.atleon.core.AloStreamConfig;
@@ -72,6 +54,28 @@ import io.atleon.spring.AutoConfigureStream;
 public class MyStreamConfig implements AloStreamConfig {
     
     // Omitted body for brevity
+}
+```
+
+Note that explicitly specifying the Stream to bind the Config to is optional if the applicable Stream is registered with Spring, e.g. by annotating it with `@org.springframework.stereotype.Component`.
+
+#### Manual Binding
+You can manually bind your Streams to Configs by explicitly declaring `AloStreamApplicationListener` beans:
+
+```java
+import io.atleon.spring.AloStreamApplicationListener;
+import org.springframework.context.ApplicationListener;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.event.ApplicationContextEvent;
+
+@Configuration
+public class StreamConfiguration {
+
+    @Bean
+    public ApplicationListener<ApplicationContextEvent> myStreamListener(MyStreamConfig config) {
+        return new AloStreamApplicationListener<>(new MyStream(), config);
+    }
 }
 ```
 
