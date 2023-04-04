@@ -47,9 +47,12 @@ The following table shows all of the **required** configurations for building an
 
 | Configuration                 | Description                                                                                                                                             | Example Value                             |
 |-------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
-| [`host`&#124;`hosts`]         | Single (`host`) or comma-delimited (`hosts`) set of `<host>:<port>` pairs for connecting to cluster                                                     | `localhost:5672`                          |
-| [`vhost`&#124;`virtual_host`] | Virtual host                                                                                                                                            | `my-host`                                 |
-| `ssl`                         | SSL protocol to use, or `disabled`                                                                                                                      | `disabled`                                |
+| [`host`&#124;`hosts`]         | Single (`host`) or comma-delimited set (`hosts`) of `<host>[:<port>]` specifier(s) for connecting to cluster                                                | `localhost`                                 |
+| `port`                        | The port to use to connect to hosts (where the port is not explicitly given)                                                                                | `5672`                                      |
+| [`vhost`&#124;`virtual_host`] | Virtual host                                                                                                                                                | `/`                                         |
+| `ssl`                         | SSL protocol to use, or `disabled`                                                                                                                          | `disabled`                                  |
+| `username`                    | Username to use for authentication                                                                                                                          | `"guest"`                                   |
+| `password`                    | Password to use for authentication                                                                                                                          | `"guest"`                                   |
 | `body.serializer`             | Qualified class name of [BodySerializer](../tree/main/rabbitmq/src/main/java/io/atleon/rabbitmq/BodySerializer.java) used to deserialize message bodies | `io.atleon.rabbitmq.StringBodySerializer` |
 
 Example construction of `AloRabbitMQReceiver`:
