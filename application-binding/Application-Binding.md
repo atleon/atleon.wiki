@@ -1,4 +1,4 @@
-After creating your `AloStreamConfig` and `AloStream`, the last thing to do is to wire it into your application's lifecycle.
+After creating your `AloStreamConfig` and `AloStream`, the last thing to do is to bind them and wire into your application's lifecycle.
 
 ### Supported Application Frameworks and Features
 The following frameworks and associated functionalities are supported by Atleon out-of-the-box
