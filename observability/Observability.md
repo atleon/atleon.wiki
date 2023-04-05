@@ -17,7 +17,7 @@ For example, to have your message processing automatically instrumented with met
 ```
 
 ### Supported Observation
-Atleon provides out-of-the-box integration with certain popular observability libraries:
+Atleon provides out-of-the-box integrations with certain popular observability libraries:
 
 | Library                    | Metrics | Tracing |
 |----------------------------|:-------:|:-------:|

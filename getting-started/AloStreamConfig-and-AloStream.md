@@ -1,7 +1,7 @@
 The main entry point into Atleon is through [AloStreamConfig](../tree/main/core/src/main/java/io/atleon/core/AloStreamConfig.java) and [AloStream](../tree/main/core/src/main/java/io/atleon/core/AloStream.java).
 
 * `AloStreamConfig` is the interface used to configure and build the resources needed to define a message processing pipeline
-* `AloStream` is meant to be extended and contain the message processing pipeline definition
+* `AloStream` is to be extended and contain the message processing pipeline definition
 
 Separating the pipeline definition from its configuration allows defining a reusable stream that can be dynamically configured. It also separates the pipeline definition from *how* the resources it needs are sourced, i.e. through a dependency injection framework like Spring.
 
@@ -80,7 +80,7 @@ public class MyStreamConfig implements AloStreamConfig {
 
 The above config is constructed with all the parameters that are needed for our stream to build resources for receiving and sending messages to/from (possibly-different) Kafka clusters. 
 
-We'll next define the message processing pipeline by defining an `AloStream`:
+We'll next define the message processing pipeline by extending `AloStream`:
 
 ```java
 import io.atleon.core.AloStream;
@@ -113,13 +113,14 @@ The above stream definition does the following:
 3. Create an `AloFlux` (implementation of `Publisher`) of Kafka `ConsumerRecord` from the Receiver
 4. Transform the messages my delegating the received record values to an application service
    1. The transform in this case is assumed to be a non-blocking computationally-bound transform
-   2. Transforms that require I/O should return reactive types (`Publisher`, `Flux`, `Mono`) or types that can be wrapped as such (`CompletableFuture`, etc.), and the stream should use `.concatMap` or `.flatMap` instead of `.map`
+   2. Ideally, transforms that require I/O will return reactive types (`Publisher`, `Flux`, `Mono`) or types that can be wrapped as such (`CompletableFuture`, etc.), and the stream should use `.concatMap` or `.flatMap` instead of `.map`
+   3. Blocking I/O transforms can also be applied, but must be isolated on their own [Scheduler](https://projectreactor.io/docs/core/release/api/reactor/core/scheduler/Scheduler.html). See [AloFlux Transforms](AloFlux-Transforms#io-bound-message-transforms-with-blocking-types) for more info.
 5. Send the transformed values to the destination Kafka topic, using the first letter of each message as the `ProducerRecord` key
    1. Using the first letter of each message is just for demonstration purposes
 6. Upon occurrence of any upstream error, resubscribe the whole sequence indefinitely
    1. In the case of Kafka, this provides resiliency in the face of rebalances, cluster cycling, etc.
    2. Resubscriptions happen with a configurable delay
-7. Whenever the stream is stopped, close the Sender
+7. If/when the stream is ever stopped, close the Sender
 8. Trigger the pipeline by subscribing with a `Subscriber` that positively acknowledges each sent result that does not have an error
    1. If sending any given message results in an error, the result will be negatively acknowledged ("nacknowledged")
    2. Negatively acknowledging a result causes an error to be emitted in the receiver. Coupled with `.resubscribeOnError`, this will cause previous messages that could not be fully processed to be consumed again

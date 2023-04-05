@@ -1,4 +1,4 @@
-You can decorate the processing of data in your message processing pipelines using the [MeteringAlo](../tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAlo.java) decoration. This decoration causes metrics concerning `Alo` to be exported through Micrometer and is available through the following dependency:
+You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java). This decoration causes metrics concerning `Alo` to be exported through Micrometer and is available through the following dependency:
 
 ```xml
 <dependencies>
@@ -10,7 +10,7 @@ You can decorate the processing of data in your message processing pipelines usi
 </dependencies>
 ```
 
-It is possible to have Micrometer decoration automatically applied to `Alo` items by including the following auto decoration dependency:
+It is possible to have Micrometer decoration automatically applied to `Alo` items by including the following auto-decoration dependency:
 
 ```xml
 <dependencies>
@@ -43,4 +43,4 @@ Each metric has a `type` indicating the message broker type being consumed from.
 The `atleon-micrometer` module also provides bridges for certain native metrics.
 
 #### Kafka
-For both sending and receiving, you can configure [AloKafkaMetricsReporter](../tree/main/micrometer/src/main/java/io/atleon/micrometer/AloKafkaMetricsReporter.java) under `metric.reporters` for your Receiver and Sender configs. This will cause 
+For both sending and receiving, you can configure [AloKafkaMetricsReporter](../tree/main/micrometer/src/main/java/io/atleon/micrometer/AloKafkaMetricsReporter.java) under `metric.reporters` for your Receiver and Sender configs. This will cause Kafka-native metrics concerning receiving and/or sending to be exported to Micrometer. These metrics include aspects like consumer lag, consumption rate, request rate, and others.

@@ -1,4 +1,4 @@
-Under the hood of `AloFlux`, the key abstraction that enables Atleon to receive, process, and observe data is [Alo](../tree/main/core/src/main/java/io/atleon/core/Alo.java).
+Under the hood of [AloFlux](../tree/main/core/src/main/java/io/atleon/core/AloFlux.java), the key abstraction that enables Atleon to receive, process, and observe data is [Alo](../tree/main/core/src/main/java/io/atleon/core/Alo.java).
 
 Users do not typically need to interact with `Alo` directly, as `AloFlux` enables defining pipelines purely in terms of the type of data referenced by received `Alo` elements. Therefore, this page is largely educational in purpose.
 
@@ -10,12 +10,12 @@ Propagating mechanisms for acknowledgement can be cumbersome in reactive pipelin
 ### Alo
 Each received message of type *T* is wrapped as an `Alo` [Functor](https://en.wikipedia.org/wiki/Functor) of type *T*. That `Alo` implementation, in addition to referencing *T* is responsible for propagating what's necessary to positively or negatively acknowledge the message. `Alo` exposes callbacks for positive vs. negative acknowledgement via `getAcknowledger()` and `getNacknowledger()`.
 
-In the case of Kafka, for example, Atleon keeps track of the offsets for any given received `ConsumerRecord`. When a message is positively acknowledged, its corresponding offset is marked complete. However, that offset will not be committed until all offsets in the same partition as that `ConsumerRecord` have been positively acknowledged as well. Negatively acknowledging any offset, by default, results in emitting the error in to the stream, such that at least the corresponding ConsumerRecord will be re-received in the future.
+In the case of Kafka, for example, Atleon keeps track of the offset for any given received `ConsumerRecord`. When a message is positively acknowledged, its corresponding offset is marked complete; However, that offset will not be committed until received `ConsumerRecord` instances from that same partition with earlier offsets have been positively acknowledged as well. Negatively acknowledging any offset, by default, results in emitting the error into the stream, such that at least the corresponding `ConsumerRecord` will be re-received in the future.
 
-As another example, in the case of RabbitMQ, single message acknowledgement is natively supported, so whenever a `Delivery` is positively acknowledged, it is immediately ack'd back to the RabbitMQ broker(s). Negative acknowledgement for RabbitMQ is configurable, but by default results in emitting the error into the stream. This can be configured to instead "nack" the `Delivery`, resulting in it either being requeued or dead-lettered.
+As another example, in the case of RabbitMQ, single message acknowledgement is natively supported, so whenever a `Delivery` is positively acknowledged, it is immediately ack'd back to the RabbitMQ broker(s). Negative acknowledgement for RabbitMQ is configurable, but by default results in emitting the error into the stream. This can be configured to instead "nack" the `Delivery`, resulting in it either being requeued, dropped entirely, or dead-lettered.
 
 ### AloFlux
-Atleon makes most of the handling of `Alo` implicit for developers through [AloFlux](../tree/main/core/src/main/java/io/atleon/core/AloFlux.java). Much like Project Reactor's [Flux](https://javadoc.io/doc/io.projectreactor/reactor-core/latest/reactor/core/publisher/Flux.html), `AloFlux` allows developers to define logic purely in terms of data items while wrapping those transformations with appropriate operations on `Alo`.
+Atleon makes most of the handling of `Alo` implicit for developers through `AloFlux`. Much like Project Reactor's [Flux](https://javadoc.io/doc/io.projectreactor/reactor-core/latest/reactor/core/publisher/Flux.html), `AloFlux` allows developers to define logic purely in terms of data items while wrapping those transformations with appropriate operations on `Alo`.
 
 ### AloDecorator
 `Alo` items can be decorated with extra context in order to support decorative functionalities. This is accomplished through [AloDecorator](../tree/main/core/src/main/java/io/atleon/core/AloDecorator.java). This interface is how cross-cutting concerns, like metrics and tracing, are implemented in Atleon. 

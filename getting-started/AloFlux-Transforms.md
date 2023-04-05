@@ -1,4 +1,4 @@
-For the vast majority of use cases, regardless of the source or destination of the messages in your pipeline, `AloFlux` is the reactive type that Atleon users will operate on. Let's go over some of the most common use cases:
+For the vast majority of use cases, regardless of the source or destination of the messages in your pipeline, [AloFlux](../tree/main/core/src/main/java/io/atleon/core/AloFlux.java) is the reactive type that Atleon users will operate on. Let's go over some of the most common use cases.
 
 ### Computationally-Bound Message Transforms
 One of the most simple message pipelines you can have is a pipeline that simply transforms messages to something else and sends it somewhere. In this case, the application service we delegate to has a method like `String transform(String message);`. The following stream simply maps the values on Kafka ConsumerRecords to some other value, filters for non-empty results, and sends the results to a destination Kafka topic.
@@ -114,7 +114,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
 ```
 The grouping in our case is through `groupByStringHash`. This operator extracts the String value of each ConsumerRecord's key and hashes it in to one of a configurable number (`config.getConcurrency()`) of processing "rails". For readability, we have extracted the transform method that will operate on each of the resulting rails by applying the same transform we were doing earlier.
 
-The previous example assumed an application service that returns a reactive type. The following shows what's necessary to correct the `transform` method for invoking a blocking signature (`String transform(String message);`):
+The previous example assumed an application service that returns a reactive type. The following shows what's necessary to correct the `transform` method for invoking a blocking I/O signature (`String transform(String message);`):
 
 ```java
 public class MyStream extends AloStream<MyStreamConfig> {
@@ -127,10 +127,10 @@ public class MyStream extends AloStream<MyStreamConfig> {
     }
 }
 ```
-Isolating the blocking transform call is especially important in this case such that the main Receiver thread does not get blocked while emitting messages on any given processing rail.
+Isolating the blocking I/O transform call is especially important in this case such that the main Receiver thread does not get blocked while emitting messages on any given processing rail.
 
 ### Microbatching
-Another common way to make message processing pipelines more elastic and efficient is to apply "microbatching". Microbatching in a message processing pipeline is achieved when we can configure it to "Buffer messages up to size *N* or within time window *T* and emit each batch for processing". With Atleon, microbatching is accomplished with the `.bufferTimeout` operator. The following example assumes our application service's signature has been updated for batch processing (`Flux<String> transformMany(List<String> messages);`):
+Another common way to make message processing pipelines more efficient and elastic is to apply "microbatching". Microbatching in a message processing pipeline is achieved when we configure it to "Buffer messages up to size *N* or within time window *T*, whichever comes first, and emit each batch for processing". With Atleon, microbatching is accomplished with the `.bufferTimeout` operator. The following example assumes our application service's signature has been updated for batch processing (`Flux<String> transformMany(List<String> messages);`):
 
 ```java
 public class MyStream extends AloStream<MyStreamConfig> {
@@ -153,7 +153,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
 ```
 Note that it is recommended to explicitly set the prefetch after a `.bufferTimeout` to `Integer.MAX_VALUE`.
 
-For completeness, here's an example where the application service has a blocking signature (`List<String> transformMany(List<String> messages);`):
+For completeness, here's an example where the application service has a blocking I/O signature (`List<String> transformMany(List<String> messages);`):
 
 ```java
 public class MyStream extends AloStream<MyStreamConfig> {

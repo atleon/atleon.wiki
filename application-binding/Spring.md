@@ -1,8 +1,9 @@
 In order to wire Atleon streams to Spring, we need to bind the appropriate `AloStreamConfig` types to corresponding `AloStream` implementations. This is done (either automatically or manually) through [AloStreamApplicationListener](../tree/main/spring/io/atleon/spring/AloApplicationListener.java).
 
 ### Making AloStreamConfig Discoverable
-Your `AloStreamConfig` classes need to be registered with Spring, which is usually/modernly done with annotations. Atleon provides a custom annotation, `@AutoConfigureStream`, which is used for automatic binding. You can also use `@org.springframework.stereotype.Component` if you want to bind your Config and Stream manually:
+Your `AloStreamConfig` classes need to be registered with Spring, which is usually/modernly done with annotations. Atleon provides a custom annotation, `@AutoConfigureStream`, which is used for automatic binding. You can also use `@org.springframework.stereotype.Component` if you want to bind your Config and Stream manually.
 
+Example binding using `@AutoConfigureStream`:
 ```java
 import io.atleon.core.AloStreamConfig;
 import io.atleon.spring.AutoConfigureStream;
@@ -58,12 +59,12 @@ public class MyStreamConfig implements AloStreamConfig {
 }
 ```
 
-Explicitly specifying the stream to bind the config to is optional if the applicable Stream is registered with Spring, e.g. by annotating it with `@org.springframework.stereotype.Component`. In this case, streams compatible with the annotated config and registered with Spring are searched for. If the number of compatible streams is not strictly equal to one, an exception will be thrown.
+Explicitly specifying the stream to bind the config to is optional if the applicable stream is registered with Spring, e.g. by annotating it with `@org.springframework.stereotype.Component`. In this case, streams compatible with the annotated config and registered with Spring are searched for. If the number of compatible streams is not strictly equal to one, an exception will be thrown.
 
 Note that you can disable auto configuration of streams by setting `atleon.stream.configure.auto.enabled` to `false`
 
 #### Manual Binding
-You can manually bind your Streams to Configs by explicitly declaring `AloStreamApplicationListener` beans:
+You can manually bind your configs to streams by explicitly declaring `AloStreamApplicationListener` beans:
 
 ```java
 import io.atleon.spring.AloStreamApplicationListener;

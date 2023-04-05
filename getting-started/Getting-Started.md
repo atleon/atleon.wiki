@@ -4,10 +4,10 @@ Building message processing pipelines with Atleon involves the following steps:
 1. Add necessary Atleon dependencies
 2. Implement `AloStreamConfig` and construct the implementation with everything it needs to build/access your message processing resources
 3. Extend `AloStream` and apply your `AloStreamConfig` to define the message processing pipeline
-4. Bind your `AloStreamConfig` to your `AloStream` and hook in to your application's life cycle
+4. Bind your `AloStreamConfig` to your `AloStream` and hook in to your application's lifecycle
 
 ### Dependencies
-Atleon dependencies are available from [Maven Central](https://mvnrepository.com/artifact/io.atleon)
+Atleon dependencies are available from [Maven Central](https://mvnrepository.com/artifact/io.atleon).
 
 Example Maven dependenices look like the following:
 
@@ -32,4 +32,4 @@ After adding Atleon dependencies to your project, the next step is to define you
 Atleon processing pipelines are typically defined in terms of operations on `AloFlux`. Common transforms are documented in [AloFlux Transforms](AloFlux-Transforms)
 
 ### Application Binding
-After building your Stream config and definition, you just need to wire both in to your application's lifecycle. See [Application Binding](Application-Binding) for more details.
+After building your stream config and definition, you just need to wire both in to your application's lifecycle. See [Application Binding](Application-Binding) for more details.

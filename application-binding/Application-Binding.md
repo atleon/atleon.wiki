@@ -8,4 +8,4 @@ The following frameworks and associated functionalities are supported by Atleon 
 | [Spring](Spring) |        ✅         |        ✅        |
 
 * **Stream Lifecycle**: Registered streams are started with the application and stopped when the application shuts down
-* **REST management**: Atleon resources (i.e. Streams) are manageable (access state, start, stop) through REST API
+* **REST management**: Atleon resources (i.e. streams) are manageable (start, stop, current state) through REST API

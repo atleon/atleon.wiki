@@ -1,4 +1,4 @@
-You can decorate the processing of data in your message processing pipelines using the [TracingAlo](../tree/main/opentracing/src/main/java/io/atleon/opentracing/TracingAlo.java) decoration. This decoration causes traces concerning `Alo` operations to be exported through Micrometer and is available through the following dependency:
+You can decorate the consumption and processing of data in your message processing pipelines using extensions of [TracingAloConsumptionDecorator](../tree/main/opentracing/src/main/java/io/atleon/opentracing/TracingAloConsumptionDecorator.java). This decoration causes traces concerning `Alo` operations to be exported through Opentracing and is available through the following dependency:
 
 ```xml
 <dependencies>
@@ -10,7 +10,7 @@ You can decorate the processing of data in your message processing pipelines usi
 </dependencies>
 ```
 
-It is possible to have Opentracing decoration automatically applied to `Alo` items by including the following auto decoration dependency:
+It is possible to have Opentracing decoration automatically applied to `Alo` items by including the following auto-decoration dependency:
 
 ```xml
 <dependencies>
@@ -31,6 +31,6 @@ The exported span names and tags are based on the message broker infrastructure 
 
 | Broker   | Span Name                 | Tags                                                                                                                                                                                                                                                                                         |
 |----------|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Kafka    | `atleon.kafka.consume`    | `client`: The client ID of the stream<br>`group`: The consumer group ID used by the stream<br>`topic`: The topic from which a message comes from<br>`partition`: The partition in the topic from which a message comes from<br>`offset`: The offset of the received message in its partition |
-| RabbitMQ | `atleon.rabbitmq.consume` | `queue`: The name of the queue from which a message comes from<br>`exchange`: The exchange the message was sent to<br>`routingKey`: The routing key that was used to send the message                                                                                                        |
-| AWS SQS  | `awtleon.aws.sqs.consume` | `queueUrl`: The URL of the queue from which a message comes from<br>`receiptHandle`: The receipt handle of the received message<br>`messageId`: The ID of the received message                                                                                                               |
+| Kafka    | `atleon.kafka.consume`    | `client`: The client ID of the stream<br>`group`: The consumer group ID used by the stream<br>`topic`: The topic from which a message originates<br>`partition`: The partition in the topic from which a message originates<br>`offset`: The offset of the received message in its partition |
+| RabbitMQ | `atleon.rabbitmq.consume` | `queue`: The name of the queue from which a message originates<br>`exchange`: The exchange the message was sent to<br>`routingKey`: The routing key that was used to send the message                                                                                                        |
+| AWS SQS  | `awtleon.aws.sqs.consume` | `queueUrl`: The URL of the queue from which a message originates<br>`receiptHandle`: The receipt handle of the received message<br>`messageId`: The ID of the received message                                                                                                               |

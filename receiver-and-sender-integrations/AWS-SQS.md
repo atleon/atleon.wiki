@@ -1,6 +1,6 @@
 Atleon provides an out-of-the-box integration with [AWS' SQS](https://aws.amazon.com/sqs/).
 
-SQS resources are created using instances of [SqsConfigSource](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/SqsConfigSource.java)
+SQS resources are created using instances of [SqsConfigSource](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/SqsConfigSource.java).
 
 ## Receiving
 In order to receive messages from SQS, you will need to construct an [AloSqsReceiver](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/AloSqsReceiver.java). `AloSqsReceiver` is backed by [SqsAsyncClient](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/sqs/SqsAsyncClient.html) and Atleon exposes properties through which that client can be configured.
@@ -76,4 +76,4 @@ public class Example {
 
 Once you have an `AloSqsSender`, you can use its `send*` methods to send a single message at a time, send a `Publisher` of `Alo` items referencing SQS data (which an `AloFlux` is), as well as send `Publisher` of non-`Alo` items. Note that the result of invoking any `send` method is a `Publisher` of [SqsSenderResult](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/SqsSenderResult.java) which must be subscribed to in order for messages to actually be sent.
 
-Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java)
+Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java).

@@ -1,6 +1,6 @@
 Atleon provides out-of-the-box integration with [AWS' SNS](https://aws.amazon.com/sns/).
 
-SNS resources are created using instances of [SnsConfigSource](../tree/main/aws-sns/src/main/java/io/atleon/aws/sns/SnsConfigSource.java)
+SNS resources are created using instances of [SnsConfigSource](../tree/main/aws-sns/src/main/java/io/atleon/aws/sns/SnsConfigSource.java).
 
 ## Sending
 In order to send messages to SNS, you will need to construct an [AloSnsSender](../tree/main/aws-sns/src/main/java/io/atleon/aws/sns/AloSnsSender.java). `AloSnsSender` is backed by [SnsAsyncClient](https://sdk.amazonaws.com/java/api/latest/software/amazon/awssdk/services/sns/SnsAsyncClient.html) and Atleon exposes properties through which that client can be configured.
@@ -39,4 +39,4 @@ public class Example {
 
 Once you have an `AloSnsSender`, you can use its `send*` methods to send a single message at a time, send a `Publisher` of `Alo` items referencing SNS data (which an `AloFlux` is), as well as send `Publisher` of non-`Alo` items. Note that the result of invoking any `send` method is a `Publisher` of [SnsSenderResult](../tree/main/aws-sns/src/main/java/io/atleon/aws/sns/SnsSenderResult.java) which must be subscribed to in order for messages to actually be sent.
 
-Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java)
+Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java).
