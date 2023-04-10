@@ -1,4 +1,9 @@
-You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java). This decoration causes metrics concerning `Alo` to be exported through Micrometer and is available through the following dependency:
+You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) and [MeteringAloSignalObserver](/tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalObserver.java):
+
+* `MeteringAloDecorator` - Exports metrics concerning `Alo` processing, like processing duration (reception to acknowledgement)
+* `MeteringAloSignalObserver` - Exports metrics about reactive signals at any given point of a reactive `Alo` pipeline (throughput, errors)
+
+These decorations are available through the following dependency:
 
 ```xml
 <dependencies>
@@ -10,7 +15,7 @@ You can decorate the processing of data in your message processing pipelines usi
 </dependencies>
 ```
 
-It is possible to have Micrometer decoration automatically applied to `Alo` items by including the following auto-decoration dependency:
+It is possible to have these decorations automatically applied to `Alo` items and Receivers by including the following auto-decoration dependency:
 
 ```xml
 <dependencies>
@@ -24,20 +29,27 @@ It is possible to have Micrometer decoration automatically applied to `Alo` item
 ```
 
 ### Exported metrics
-The following metrics are exported when Micrometer decoration is activated:
+The following metrics are exported depending on the decoration(s) applied.
 
-| Metric                | Type    | Description                                                           |
-|-----------------------|---------|-----------------------------------------------------------------------|
-| `atleon.alo.start`    | Counter | The number of received `Alo` items                                    |
-| `atleon.alo.duration` | Timer   | The processing time of each `Alo` item (reception to acknowledgement) |
+#### Alo Processing
+The following metrics about `Alo` processing are exported using `MeteringAloDecorator` and are dependent on the message broker infrastructure being consumed from:
 
-Each metric has a `type` indicating the message broker type being consumed from. Based on that type, there are other specific tags applied:
+| Broker   | Metric                                 | Type  | Tags                                                                                                                                                                             | Description                                   |
+|----------|----------------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
+| Kafka    | `atleon.alo.receive.kafka.duration`    | Timer | `result`: `success` or `failure` based on positive or negative acknowledgement<br>`client_id`: The client ID of the stream<br>`topic`: The topic from which a message originates | Processing duration of Kafka `ConsumerRecord` |
+| RabbitMQ | `atleon.alo.receive.rabbitmq.duration` | Timer | `result`: `success` or `failure` based on positive or negative acknowledgement<br>`queue`: The name of the queue from which a message originates                                 | Processing duration of a RabbitMQ `Delivery`  |
+| AWS SQS  | `atleon.alo.receive.aws.sqs.duration`  | Timer | `result`: `success` or `failure` based on positive or negative acknowledgement<br>`queue_url`: The URL of the queue from which a message originates                              | Processing duration of an SQS `Message`       |
 
-| Broker   | `type`     | Tags                                                                                        |
-|----------|------------|---------------------------------------------------------------------------------------------|
-| Kafka    | `kafka`    | `client`: The client ID of the stream<br>`topic`: The topic from which a message comes from |
-| RabbitMQ | `rabbitmq` | `queue`: The name of the queue from which a message comes from                              |
-| AWS SQS  | `sqs`      | `queueUrl`: The URL of the queue from which a message comes from                            |
+#### Alo Throughput
+Metrics about `Alo` throughput in reactive pipelines (like `AloFlux`) are available through `MeteringAloSignalObserver`. This observer can be applied at any point in a reactive `Alo` pipeline, and there are implementations for Receivers that may be applied manually or automatically.
+
+For Receivers, the following metrics are exported depending on the broker infrastructure being consumed from:
+
+| Broker   | Metric                                         | Type    | Base Tags                                                                                       | `ON_NEXT` Tags                                     |
+|----------|------------------------------------------------|---------|-------------------------------------------------------------------------------------------------|----------------------------------------------------|
+| Kafka    | `atleon.alo.publisher.signal.receive.kafka`    | Counter | `signal_type`: Type of reactive signal<br>`client_id`: The client ID of the stream              | `topic`: The topic from which a message originates |
+| RabbitMQ | `atleon.alo.publisher.signal.receive.rabbitmq` | Counter | `signal_type`: Type of reactive signal<br>`queue`: The name of the queue being consumed from    |                                                    |
+| AWS SQS  | `atleon.alo.publisher.signal.receive.aws.sqs`  | Counter | `signal_type`: Type of reactive signal<br>`queue_url`: The URL of the queue being consumed from |                                                    |
 
 ### Native Infrastructure metrics
 The `atleon-micrometer` module also provides bridges for certain native metrics.
