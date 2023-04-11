@@ -1,7 +1,7 @@
-You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) and [MeteringAloSignalObserver](/tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalObserver.java):
+You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) and [MeteringAloSignalListenerFactory](/tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalListenerFactory.java):
 
 * `MeteringAloDecorator` - Exports metrics concerning `Alo` processing, like processing duration (reception to acknowledgement)
-* `MeteringAloSignalObserver` - Exports metrics about reactive signals at any given point of a reactive `Alo` pipeline (throughput, errors)
+* `MeteringAloSignalListenerFactory` - Exports metrics about reactive signals at any given point of a reactive `Alo` pipeline (throughput, errors, etc.)
 
 These decorations are available through the following dependency:
 
@@ -40,8 +40,8 @@ The following metrics about `Alo` processing are exported using `MeteringAloDeco
 | RabbitMQ | `atleon.alo.receive.rabbitmq.duration` | Timer | `result`: `success` or `failure` based on positive or negative acknowledgement<br>`queue`: The name of the queue from which a message originates                                 | Processing duration of a RabbitMQ `Delivery`  |
 | AWS SQS  | `atleon.alo.receive.aws.sqs.duration`  | Timer | `result`: `success` or `failure` based on positive or negative acknowledgement<br>`queue_url`: The URL of the queue from which a message originates                              | Processing duration of an SQS `Message`       |
 
-#### Alo Throughput
-Metrics about `Alo` throughput in reactive pipelines (like `AloFlux`) are available through `MeteringAloSignalObserver`. This observer can be applied at any point in a reactive `Alo` pipeline, and there are implementations for Receivers that may be applied manually or automatically.
+#### Alo Pipeline Throughput
+Metrics about `Alo` throughput in reactive pipelines (like `AloFlux`) are available through `MeteringAloSignalListenerFactory`. This factory can be applied at any point in a reactive `Alo` pipeline using `.tap`. There are implementations for Receivers that may be applied manually or automatically. You may also create one manually using convenience methods from [AloMicrometer](/tree/main/micrometer/src/main/java/io/atleon/micrometer/AloMicrometer.java)
 
 For Receivers, the following metrics are exported depending on the broker infrastructure being consumed from:
 
