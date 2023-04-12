@@ -17,7 +17,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
-            .subscribe(new DefaultAloSenderResultSubscriber());
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
 ```
@@ -38,7 +38,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
-            .subscribe(new DefaultAloSenderResultSubscriber());
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
 ```
@@ -60,7 +60,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
-            .subscribe(new DefaultAloSenderResultSubscriber());
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
 ```
@@ -82,7 +82,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
-            .subscribe(new DefaultAloSenderResultSubscriber());
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
 ```
@@ -104,7 +104,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
             .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
-            .subscribe(new DefaultAloSenderResultSubscriber());
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
     
     private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
@@ -147,7 +147,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
-            .subscribe(new DefaultAloSenderResultSubscriber());
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
 ```
@@ -171,7 +171,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
-            .subscribe(new DefaultAloSenderResultSubscriber());
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
 ```
@@ -193,7 +193,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
             .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
-            .subscribe(new DefaultAloSenderResultSubscriber());
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
     
     private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
