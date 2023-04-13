@@ -215,3 +215,41 @@ public class MyStream extends AloStream<MyStreamConfig> {
     }
 }
 ```
+
+### Terminal (Non-Sending) Transforms
+In many cases, the transform you want to apply does not requiring sending any form of "result" to another message broker. This is typically the case if/when the transform just needs to interact with some other resource, like another application, data store, etc., and the transform/processing is done after completing that interaction. The signature for such an application service to delegate to would not return anything, or return a nil type, like `Void`.
+
+Let's update the service method to which we delegate to have the signature `Mono<Void> handle(String message);`.
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        return config.buildKafkaMessageReceiver()
+            .receiveAloValues(config.getSourceTopic())
+            .concatMap(record -> config.getService().handle(record.value()))
+            .resubscribeOnError(config.name())
+            .subscribe();
+    }
+}
+```
+The updated stream requires no Sender, nor a specific `Subscriber`, since the result of processing produces nothing to act on.
+
+We can also update the `handle` method if you are delegating to an I/O-Bound application service with a blocking signature `void handle(String message);`:
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        return config.buildKafkaMessageReceiver()
+            .receiveAloValues(config.getSourceTopic())
+            .publishOn(Schedulers.boundedElastic())
+            .doOnNext(record -> config.getService().handle(record.value()))
+            .resubscribeOnError(config.name())
+            .subscribe(Alo::acknowledge);
+    }
+}
+```
+For a blocking consumption, we replace `concatMap` with `doOnNext`. This causes emitted `Alo` to be forwarded downstream after operating on them, so we must explicitly acknowledge them with `Alo::acknowledge`
