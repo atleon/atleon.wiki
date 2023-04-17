@@ -246,10 +246,10 @@ public class MyStream extends AloStream<MyStreamConfig> {
         return config.buildKafkaMessageReceiver()
             .receiveAloValues(config.getSourceTopic())
             .publishOn(Schedulers.boundedElastic())
-            .doOnNext(record -> config.getService().handle(record.value()))
+            .consume(record -> config.getService().handle(record.value()))
             .resubscribeOnError(config.name())
-            .subscribe(Alo::acknowledge);
+            .subscribe();
     }
 }
 ```
-For a blocking consumption, we replace `concatMap` with `doOnNext`. This causes emitted `Alo` to be forwarded downstream after operating on them, so we must explicitly acknowledge them with `Alo::acknowledge`
+For a blocking consumption, we replace `concatMap` with `consume`. This results in an `AloFlux` of `Void`, which will emit no values.
