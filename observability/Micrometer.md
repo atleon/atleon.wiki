@@ -41,7 +41,7 @@ The following metrics about `Alo` processing are exported using `MeteringAloDeco
 | AWS SQS  | `atleon.alo.receive.aws.sqs.duration`  | Timer | `result`: `success` or `failure` based on positive or negative acknowledgement<br>`queue_url`: The URL of the queue from which a message originates                              | Processing duration of an SQS `Message`       |
 
 #### Alo Pipeline Throughput
-Metrics about `Alo` throughput in reactive pipelines (like `AloFlux`) are available through `MeteringAloSignalListenerFactory`. This factory can be applied at any point in a reactive `Alo` pipeline using `.tap`. There are implementations for Receivers that may be applied manually or automatically. You may also create one manually using convenience methods from [AloMicrometer](/tree/main/micrometer/src/main/java/io/atleon/micrometer/AloMicrometer.java)
+Metrics about `Alo` throughput in reactive pipelines (like `AloFlux`) are available through `MeteringAloSignalListenerFactory`. This factory can be applied at any point in a reactive `Alo` pipeline using `.tap`. There are implementations for Receivers that may be applied manually or automatically. You may also create one manually using convenience methods from [AloMicrometer](../tree/main/micrometer/src/main/java/io/atleon/micrometer/AloMicrometer.java).
 
 For Receivers, the following metrics are exported depending on the broker infrastructure being consumed from:
 
