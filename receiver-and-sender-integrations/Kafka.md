@@ -7,11 +7,11 @@ In order to receive messages from Kafka, you will need to construct an [AloKafka
 
 The following table shows all of the **required** configurations for building an `AloKafkaReceiver`:
 
-| Configuration        | Description                                                                                   | Example                      |
-|----------------------|-----------------------------------------------------------------------------------------------|------------------------------|
-| `bootstrap.servers`  | A list of host/port pairs to use for establishing the initial connection to the Kafka cluster | `"localhost:9092"`           |
-| `client.id`          | An id string used to identify the consumer and to pass to the server when making requests     | `"my-stream"`                |
-| `group.id`           | A unique string that identifies the consumer group this stream belongs to                     | `"my-application-my-stream"` |
+| Configuration        | Description                                                                                   | Example                                                      |
+|----------------------|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| `bootstrap.servers`  | A list of host/port pairs to use for establishing the initial connection to the Kafka cluster | `"localhost:9092"`                                           |
+| `client.id`          | An id string used to identify the consumer and to pass to the server when making requests     | `"my-stream"`                                                |
+| `group.id`           | A unique string that identifies the consumer group this stream belongs to                     | `"my-application-my-stream"`                                 |
 | `key.deserializer`   | Qualified class name of a Kafka Deserializer used to deserialize ConsumerRecord keys          | `"org.apache.kafka.common.serialization.StringDeserializer"` |
 | `value.deserializer` | Qualified class name of a Kafka Deserializer used to deserialize ConsumerRecord values        | `"org.apache.kafka.common.serialization.StringDeserializer"` |
 
@@ -43,12 +43,12 @@ In order to send messages to Kafka, you will need to construct an [AloKafkaSende
 
 The following table shows all of the **required** configurations for building an `AloKafkaSender`:
 
-| Configuration      | Description                                                                                   | Example                                                    |
-|--------------------|-----------------------------------------------------------------------------------------------|------------------------------------------------------------|
+| Configuration       | Description                                                                                   | Example                                                    |
+|---------------------|-----------------------------------------------------------------------------------------------|------------------------------------------------------------|
 | `bootstrap.servers` | A list of host/port pairs to use for establishing the initial connection to the Kafka cluster | `"localhost:9092"`                                         |
-| `client.id`        | An id string used to identify the consumer and to pass to the server when making requests     | `"my-stream"`                                              |
-| `key.serializer`   | Qualified class name of a Kafka Serializer used to serialize ProducerRecord keys              | `"org.apache.kafka.common.serialization.StringSerializer"` |
-| `value.serializer` | Qualified class name of a Kafka Serializer used to serialize ProducerRecord values            | `"org.apache.kafka.common.serialization.StringSerializer"` |
+| `client.id`         | An id string used to identify the consumer and to pass to the server when making requests     | `"my-stream"`                                              |
+| `key.serializer`    | Qualified class name of a Kafka Serializer used to serialize ProducerRecord keys              | `"org.apache.kafka.common.serialization.StringSerializer"` |
+| `value.serializer`  | Qualified class name of a Kafka Serializer used to serialize ProducerRecord values            | `"org.apache.kafka.common.serialization.StringSerializer"` |
 
 Example construction of `AloKafkaSender`:
 ```java

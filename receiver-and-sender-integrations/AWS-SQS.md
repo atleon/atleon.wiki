@@ -15,7 +15,7 @@ The following table shows the common configurations for building an `AloSqsRecei
 | `aws.credentials.access.key.id`     | Statically provided AWS Access Key ID                                                                                                               | `"AKIAIOSFODNN7EXAMPLE"`                     |
 | `aws.credentials.secret.access.key` | Statically provided AWS Access Key ID                                                                                                               | `"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"` |
 | `sqs.endpoint.override`             | URI override of SQS endpoint to hit                                                                                                                 | `"sqs.us-east-1.amazonaws.com"`              |
-| `sqs.sender.body.deserializer`      | Implementation of [BodyDeserializer](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/BodyDeserializer.java) used to deserialize message bodies | `"io.atleon.aws.sqs.StringBodyDeserializer"` |
+| `sqs.receiver.body.deserializer`    | Implementation of [BodyDeserializer](../tree/main/aws-sqs/src/main/java/io/atleon/aws/sqs/BodyDeserializer.java) used to deserialize message bodies | `"io.atleon.aws.sqs.StringBodyDeserializer"` |
 
 Example construction of `AloSqsReceiver`:
 ```java

@@ -7,14 +7,14 @@ In order to receive messages from RabbitMQ, you will need to construct an [AloRa
 
 The following table shows all of the **required** configurations for building an `AloRabbitMQReceiver`:
 
-| Configuration                 | Description                                                                                                                                                 | Example Value                               |
-|-------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
-| [`host`&#124;`hosts`]         | Single (`host`) or comma-delimited set (`hosts`) of `<host>[:<port>]` specifier(s) for connecting to cluster                                                | `"localhost"`                               |
-| `port`                        | The port to use to connect to hosts (where the port is not explicitly given)                                                                                | `5672`                                      |
-| [`virtual_host`&#124;`vhost`] | Virtual host                                                                                                                                                | `"/"`                                       |
-| `username`                    | Username to use for authentication                                                                                                                          | `"guest"`                                   |
-| `password`                    | Password to use for authentication                                                                                                                          | `"guest"`                                   |
-| `body.deserializer`           | Qualified class name of [BodyDeserializer](../tree/main/rabbitmq/src/main/java/io/atleon/rabbitmq/BodyDeserializer.java) used to deserialize message bodies | `io.atleon.rabbitmq.StringBodyDeserializer` |
+| Configuration                         | Description                                                                                                                                                 | Example Value                                 |
+|---------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------|
+| [`host`&#124;`hosts`]                 | Single (`host`) or comma-delimited set (`hosts`) of `<host>[:<port>]` specifier(s) for connecting to cluster                                                | `"localhost"`                                 |
+| `port`                                | The port to use to connect to hosts (where the port is not explicitly given)                                                                                | `5672`                                        |
+| [`virtual_host`&#124;`vhost`]         | Virtual host                                                                                                                                                | `"/"`                                         |
+| `username`                            | Username to use for authentication                                                                                                                          | `"guest"`                                     |
+| `password`                            | Password to use for authentication                                                                                                                          | `"guest"`                                     |
+| `rabbitmq.receiver.body.deserializer` | Qualified class name of [BodyDeserializer](../tree/main/rabbitmq/src/main/java/io/atleon/rabbitmq/BodyDeserializer.java) used to deserialize message bodies | `"io.atleon.rabbitmq.StringBodyDeserializer"` |
 
 Example construction of `AloRabbitMQReceiver`:
 ```java
@@ -44,14 +44,14 @@ In order to send messages to RabbitMQ, you will need to construct an [AloRabbitM
 
 The following table shows all of the **required** configurations for building an `AloRabbitMQSender`:
 
-| Configuration                 | Description                                                                                                                                             | Example Value                             |
-|-------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------|
-| [`host`&#124;`hosts`]         | Single (`host`) or comma-delimited set (`hosts`) of `<host>[:<port>]` specifier(s) for connecting to cluster                                            | `"localhost"`                             |
-| `port`                        | The port to use to connect to hosts (where the port is not explicitly given)                                                                            | `5672`                                    |
-| [`vhost`&#124;`virtual_host`] | Virtual host                                                                                                                                            | `"/"`                                     |
-| `username`                    | Username to use for authentication                                                                                                                      | `"guest"`                                 |
-| `password`                    | Password to use for authentication                                                                                                                      | `"guest"`                                 |
-| `body.serializer`             | Qualified class name of [BodySerializer](../tree/main/rabbitmq/src/main/java/io/atleon/rabbitmq/BodySerializer.java) used to deserialize message bodies | `io.atleon.rabbitmq.StringBodySerializer` |
+| Configuration                     | Description                                                                                                                                             | Example Value                               |
+|-----------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------|
+| [`host`&#124;`hosts`]             | Single (`host`) or comma-delimited set (`hosts`) of `<host>[:<port>]` specifier(s) for connecting to cluster                                            | `"localhost"`                               |
+| `port`                            | The port to use to connect to hosts (where the port is not explicitly given)                                                                            | `5672`                                      |
+| [`vhost`&#124;`virtual_host`]     | Virtual host                                                                                                                                            | `"/"`                                       |
+| `username`                        | Username to use for authentication                                                                                                                      | `"guest"`                                   |
+| `password`                        | Password to use for authentication                                                                                                                      | `"guest"`                                   |
+| `rabbitmq.sender.body.serializer` | Qualified class name of [BodySerializer](../tree/main/rabbitmq/src/main/java/io/atleon/rabbitmq/BodySerializer.java) used to deserialize message bodies | `"io.atleon.rabbitmq.StringBodySerializer"` |
 
 Example construction of `AloRabbitMQReceiver`:
 ```java
