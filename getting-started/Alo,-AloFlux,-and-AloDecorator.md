@@ -13,7 +13,6 @@ Each received message of type *T* is wrapped as an `Alo` [Functor](https://en.wi
 In the case of Kafka, for example, Atleon keeps track of the offset for any given received `ConsumerRecord`. When a message is positively acknowledged, its corresponding offset is marked complete; However, that offset will not be committed until received `ConsumerRecord` instances from that same partition with earlier offsets have been positively acknowledged as well. Negatively acknowledging any offset, by default, results in emitting the error into the stream, such that at least the corresponding `ConsumerRecord` will be re-received in the future.
 
 The following animation may help to visualize how acknowledgement of Kafka Records is managed in Atleon to accomplish the At Least Once behavior described above:
-
 <p align="center">
   <img src="https://raw.githubusercontent.com/wiki/atleon/atleon/assets/atleon-kafka-acknowledgement.gif" alt="Atleon Kafka Acknowledgement"/>
 </p>
