@@ -1,4 +1,4 @@
-You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) and [MeteringAloSignalListenerFactory](/tree/main/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalListenerFactory.java):
+You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) and [MeteringAloSignalListenerFactory](/tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalListenerFactory.java):
 
 * `MeteringAloDecorator` - Exports metrics concerning `Alo` processing, like processing duration (reception to acknowledgement)
 * `MeteringAloSignalListenerFactory` - Exports metrics about reactive signals at any given point of a reactive `Alo` pipeline (throughput, errors, etc.)
@@ -41,7 +41,7 @@ The following metrics about `Alo` processing are exported using `MeteringAloDeco
 | AWS SQS  | `atleon.alo.receive.aws.sqs.duration`  | Timer | `result`: `success` or `failure` based on positive or negative acknowledgement<br>`queue_url`: The URL of the queue from which a message originates                              | Processing duration of an SQS `Message`       |
 
 #### Alo Pipeline Throughput
-Metrics about `Alo` throughput in reactive pipelines (like `AloFlux`) are available through `MeteringAloSignalListenerFactory`. This factory can be applied at any point in a reactive `Alo` pipeline using `.tap`. There are implementations for Receivers that may be applied manually or automatically. You may also create one manually using convenience methods from [AloMicrometer](../tree/main/micrometer/src/main/java/io/atleon/micrometer/AloMicrometer.java).
+Metrics about `Alo` throughput in reactive pipelines (like `AloFlux`) are available through `MeteringAloSignalListenerFactory`. This factory can be applied at any point in a reactive `Alo` pipeline using `.tap`. There are implementations for Receivers that may be applied manually or automatically. You may also create one manually using convenience methods from [AloMicrometer](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/AloMicrometer.java).
 
 For Receivers, the following metrics are exported depending on the broker infrastructure being consumed from:
 
@@ -55,4 +55,4 @@ For Receivers, the following metrics are exported depending on the broker infras
 The `atleon-micrometer` module also provides bridges for certain native metrics.
 
 #### Kafka
-For both sending and receiving, you can configure [AloKafkaMetricsReporter](../tree/main/micrometer/src/main/java/io/atleon/micrometer/AloKafkaMetricsReporter.java) under `metric.reporters` for your Receiver and Sender configs. This will cause Kafka-native metrics concerning receiving and/or sending to be exported to Micrometer. These metrics include aspects like consumer lag, consumption rate, request rate, and others.
+For both sending and receiving, you can configure [AloKafkaMetricsReporter](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/AloKafkaMetricsReporter.java) under `metric.reporters` for your Receiver and Sender configs. This will cause Kafka-native metrics concerning receiving and/or sending to be exported to Micrometer. These metrics include aspects like consumer lag, consumption rate, request rate, and others.

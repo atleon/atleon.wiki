@@ -1,4 +1,4 @@
-You can decorate the consumption and processing of data in your message processing pipelines using extensions of [TracingAloConsumptionDecorator](../tree/main/opentracing/src/main/java/io/atleon/opentracing/TracingAloConsumptionDecorator.java). This decoration causes traces concerning `Alo` operations to be exported through Opentracing and is available through the following dependency:
+You can decorate the consumption and processing of data in your message processing pipelines using extensions of [TracingAloConsumptionDecorator](../tree/main/observability/opentracing/src/main/java/io/atleon/opentracing/TracingAloConsumptionDecorator.java). This decoration causes traces concerning `Alo` operations to be exported through Opentracing and is available through the following dependency:
 
 ```xml
 <dependencies>
