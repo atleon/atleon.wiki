@@ -1,4 +1,4 @@
-You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) and [MeteringAloSignalListenerFactory](/tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalListenerFactory.java):
+You can decorate the processing of data in your message processing pipelines using extensions of [MeteringAloDecorator](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) and [MeteringAloSignalListenerFactory](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalListenerFactory.java):
 
 * `MeteringAloDecorator` - Exports metrics concerning `Alo` processing, like processing duration (reception to acknowledgement)
 * `MeteringAloSignalListenerFactory` - Exports metrics about reactive signals at any given point of a reactive `Alo` pipeline (throughput, errors, etc.)
