@@ -54,9 +54,9 @@ The following metrics about `Alo` processing are exported using `MeteringAloDeco
 #### Alo Queueing
 Certain broker infrastructures make use of [acknowledgement queueing](Alo,-AloFlux,-and-AloDecorator#Alo) in order to guarantee at least once processing. The following metrics are exported regarding that in-process queuing.
 
-| Broker | Metric                             | Type  | Tags                                                                                                                                   |
-|--------|------------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Kafka  | `atleon.alo.queue.in.flight.kafka` | Gauge | `client_id`: The client ID of the stream<br> `topic`: The topic being consumed from<br> `partition`: The partition being consumed from |
+| Broker | Metric                             | Type  | Tags                                                                                                                                   | Description                                                                                                    |
+|--------|------------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
+| Kafka  | `atleon.alo.queue.in.flight.kafka` | Gauge | `client_id`: The client ID of the stream<br> `topic`: The topic being consumed from<br> `partition`: The partition being consumed from | Indicates the number of in-flight (i.e. records whose offsets are not yet eligible for commitment) `Alo` items |
 
 ### Native Infrastructure metrics
 The `atleon-micrometer` module also provides bridges for certain native metrics.
