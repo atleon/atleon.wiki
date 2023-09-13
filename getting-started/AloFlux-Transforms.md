@@ -100,30 +100,34 @@ public class MyStream extends AloStream<MyStreamConfig> {
         return config.buildKafkaMessageReceiver()
             .receiveAloRecords(config.getSourceTopic())
             .groupByStringHash(ConsumerRecord::key, config.getConcurrency())
-            .map(consumerRecords -> transform(consumerRecords, config))
+            .innerConcatMap(record -> config.getService().transform(record.value()))
             .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
             .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
-    
-    private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
-        return consumerRecords.concatMap(record -> config.getService().transform(record.value()));
-    }
 }
 ```
-The grouping in our case is through `groupByStringHash`. This operator extracts the String value of each ConsumerRecord's key and hashes it in to one of a configurable number (`config.getConcurrency()`) of processing "rails". For readability, we have extracted the transform method that will operate on each of the resulting rails by applying the same transform we were doing earlier.
+The grouping in our case is through `groupByStringHash`. This operator extracts the String value of each ConsumerRecord's key and hashes it in to one of a configurable number (`config.getConcurrency()`) of processing "rails". Grouping results in a `GroupFlux` which has convenience methods for applying operators on each inner `GroupedFlux`, which are prefixed with `inner`.
 
 The previous example assumed an application service that returns a reactive type. The following shows what's necessary to correct the `transform` method for invoking a blocking I/O signature (`String transform(String message);`):
 
 ```java
 public class MyStream extends AloStream<MyStreamConfig> {
 
-    /* Commented out for brevity */
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
 
-    private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
-        return consumerRecords.publishOn(Schedulers.boundedElastic())
-            .map(record -> config.getService().transform(record.value()));
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .groupByStringHash(ConsumerRecord::key, config.getConcurrency())
+            .innerPublishOn(Schedulers.boundedElastic())
+            .innerMap(record -> config.getService().transform(record.value()))
+            .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
 ```
@@ -189,16 +193,12 @@ public class MyStream extends AloStream<MyStreamConfig> {
         return config.buildKafkaMessageReceiver()
             .receiveAloRecords(config.getSourceTopic())
             .groupByStringHash(ConsumerRecord::key, config.getConcurrency())
-            .map(consumerRecords -> transform(consumerRecords, config))
+            .innerBufferTimeout(config.getBatchSize(), config.getBatchDuration())
+            .innerConcatMap(record -> config.getService().transform(record.value()), Integer.MAX_VALUE)
             .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
             .subscribe(new DefaultAloSenderResultSubscriber<>());
-    }
-    
-    private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
-        return consumerRecords.bufferTimeout(config.getBatchSize(), config.getBatchDuration())
-            .concatMap(record -> config.getService().transform(record.value()), Integer.MAX_VALUE);
     }
 }
 ```
@@ -206,12 +206,20 @@ We can also update the `transform` method if you are delegating to an I/O-Bound 
 ```java
 public class MyStream extends AloStream<MyStreamConfig> {
 
-    /* Commented out for brevity */
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
 
-    private AloFlux<String> transform(AloFlux<ConsumerRecord<String, String>> consumerRecords, MyStreamConfig config) {
-        return consumerRecords.bufferTimeout(config.getBatchSize(), config.getBatchDuration())
-            .publishOn(Schedulers.boundedElastic(), Integer.MAX_VALUE)
-            .map(record -> config.getService().transform(record.value()));
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .groupByStringHash(ConsumerRecord::key, config.getConcurrency())
+            .innerBufferTimeout(config.getBatchSize(), config.getBatchDuration())
+            .innerPublishOn(Schedulers.boundedElastic(), Integer.MAX_VALUE)
+            .innerMap(record -> config.getService().transform(record.value()))
+            .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
 ```

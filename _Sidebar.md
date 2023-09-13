@@ -14,3 +14,4 @@
 * [**Observability**](Observability)
   * [Micrometer](Micrometer)
   * [Opentracing](Opentracing)
+* [**Best Practices**](Best-Practices)
