@@ -3,7 +3,7 @@ Atleon provides an out-of-the-box integration with [Kafka](https://kafka.apache.
 Kafka resources are created using instances of [KafkaConfigSource](../tree/main/kafka/src/main/java/io/atleon/kafka/KafkaConfigSource.java).
 
 ## Receiving
-In order to receive messages from Kafka, you will need to construct an [AloKafkaReceiver](/tree/main/kafka/src/main/java/io/atleon/kafka/AloKafkaReceiver.java). `AloKafkaReceiver` is backed by a [Kafka Consumer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/KafkaConsumer.html) and can be configured with all of the natively supported configs from [ConsumerConfig](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/ConsumerConfig.html).
+In order to receive messages from Kafka, you will need to construct an [AloKafkaReceiver](../tree/main/kafka/src/main/java/io/atleon/kafka/AloKafkaReceiver.java). `AloKafkaReceiver` is backed by a [Kafka Consumer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/KafkaConsumer.html) and can be configured with all of the natively supported configs from [ConsumerConfig](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/ConsumerConfig.html).
 
 The following table shows all of the **required** configurations for building an `AloKafkaReceiver`:
 
@@ -39,7 +39,7 @@ public class Example {
 Once you have an `AloKafkaReceiver`, you can use any of its `receive*` methods to create an `AloFlux` of data from Kafka.
 
 ## Sending
-In order to send messages to Kafka, you will need to construct an [AloKafkaSender](/tree/main/kafka/src/main/java/io/atleon/kafka/AloKafkaSender.java). `AloKafkaSender` is backed by a [Kafka Producer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/producer/KafkaProducer.html) and can be configured with all of the natively supported configs from [ProducerConfig](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/producer/ProducerConfig.html).
+In order to send messages to Kafka, you will need to construct an [AloKafkaSender](../tree/main/kafka/src/main/java/io/atleon/kafka/AloKafkaSender.java). `AloKafkaSender` is backed by a [Kafka Producer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/producer/KafkaProducer.html) and can be configured with all of the natively supported configs from [ProducerConfig](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/producer/ProducerConfig.html).
 
 The following table shows all of the **required** configurations for building an `AloKafkaSender`:
 
