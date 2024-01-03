@@ -57,7 +57,10 @@ Rather than skipping bad data (as previously shown), we can send unprocessable d
 ```java
 import io.atleon.core.AloStream;
 import io.atleon.core.DefaultAloSenderResultSubscriber;
+import io.atleon.core.ErrorDelegator;
 import io.atleon.kafka.AloKafkaSender;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.producer.ProducerRecord;
 import reactor.core.Disposable;
 
 public class MyStream extends AloStream<MyStreamConfig> {
