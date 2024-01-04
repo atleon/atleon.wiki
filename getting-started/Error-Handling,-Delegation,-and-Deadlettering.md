@@ -39,9 +39,11 @@ This example makes use of `onAloErrorEmitUnless` to skip any errors that are `Il
 ### Error Delegation
 Instead of immediately emitting errors, error handling can be "delegated". When errors are delegated, this typically results in invoking an `Alo` element's "negative acknowledger" (aka "nacknowledger").
 
-Error delegation mode must be explicitly activated using `onAloErrorDelegate`. Without any other changes, this will result in invoking a given broker's native negative acknowledgement. This default behavior is usually to also emit the error, and therefore, `onAloErrorDelegate` must also be supplemented by explicitly configuring delegation behavior.
+Error delegation mode must be explicitly activated using `onAloErrorDelegate*`. Without any other changes, this will result in invoking a given broker's native negative acknowledger. This default behavior is usually to also emit the error, and therefore, `onAloErrorDelegate*` must also be supplemented by explicitly configuring delegation behavior.
 
-Here are the available "native" negative acknowledger types:
+Depending on the infrastructure you are consuming from, there are different out-of-the box "native" negative acknowledger types available. It is also possible for you to implement your own custom negative acknowledger using the broker-specific factory interface; However, bear in mind that these interfaces do not allow for "ignoring" errors via positive acknowledgement, and therefore "ignoring" errors must be implemented in your stream, such as by explicitly ignoring them in your processing code (i.e. try-catch), using `onAloErrorDelegateUnless`, or via a delegator provided to `addAloErrorDelegation` (more on this below).
+
+The following table shows the available native negative acknowledgement types:
 
 | Broker   | Configuration                          | Available Types                                                                                                                                                                                                                                             |
 |----------|----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -49,7 +51,7 @@ Here are the available "native" negative acknowledger types:
 | RabbitMQ | `rabbitmq.receiver.nacknowledger.type` | `emit` (default): Emits error into stream<br> `requeue`: Nacks the message with `requeue` set to `true`<br> `discard`: Nacks the message with `requeue` set to `false`<br> `<any other value>`: Implementation of `io.atleon.rabbitmq.NacknowledgerFactory` |
 | AWS SQS  | `sqs.receiver.nacknowledger.type`      | `emit` (default): Emits error into stream<br> `visibility_reset`: Changes message's visibility timeout<br> `<any other value>`: Implementation of `io.atleon.aws.sqs.NacknowledgerFactory`                                                                  |
 
-In addition to the "native" negative acknowledger modes, you can also add fluent error delegation to your stream definitions via `addAloErrorDelegation`.
+You can use `addAloErrorDelegation` in your stream definition to implement more complex error delegation. This method takes a `BiFunction<T, Throwable, Publisher<?>>` which is invoked when an error occurs, passing the associated data element and the error, and returns a `Publisher`. If a resulting `Publisher` completes successfully, then the originating element will be positively acknowledged, else the element will be negatively acknowledged.
 
 #### Re-sending Unprocessable Data (Dead-lettering)
 Rather than skipping bad data (as previously shown), we can send unprocessable data somewhere else for potential further debugging. This is commonly known as "dead-lettering". The following example shows how to implement this behavior:
