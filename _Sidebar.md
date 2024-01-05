@@ -5,6 +5,7 @@
   * [AloFlux Transforms](AloFlux-Transforms)
   * [ConfigSource](ConfigSource)
   * [Error Handling, Delegation, and Deadlettering](Error-Handling,-Delegation,-and-Deadlettering)
+  * [AloContext](AloContext)
 * [**Receiver and Sender Integrations**](Receiver-and-Sender-Integrations)
   * [Kafka](Kafka)
   * [RabbitMQ](RabbitMQ)
