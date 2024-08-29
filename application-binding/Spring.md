@@ -1,4 +1,60 @@
-In order to wire Atleon streams to Spring, we need to bind the appropriate `AloStreamConfig` types to corresponding `AloStream` implementations. This is done (either automatically or manually) through [AloStreamApplicationListener](../tree/main/spring/io/atleon/spring/AloApplicationListener.java).
+In order to wire Atleon streams to Spring, we need to bind the appropriate `AloStreamConfig` types to corresponding `AloStream` implementations. This is done (either automatically or manually) through [AloStreamApplicationListener](../tree/main/spring/io/atleon/spring/AloApplicationListener.java). A likely more convenient option is to extend/implement `SelfConfigurableAloStream`.
+
+## Consolidated `SelfConfigurableAloStream`
+The most convenient method of adding a stream to a Spring application is by extending `SelfConfigurableAloStream`.
+
+### Defining a Self-Configurable `AloStream`
+A self-configurable `AloStream` in Spring looks like the following:
+
+```java
+import io.atleon.core.SelfConfigurableAloStream;
+import io.atleon.kafka.KafkaConfigSource;
+
+public class MyStream extends SelfConfigurableAloStream {
+
+    private final KafkaConfigSource originKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+
+    private final KafkaConfigSource destinationKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+
+    private final String originTopic;
+
+    private final String destinationTopic;
+
+    private final MyApplicationService service; // Some application service to delegate to for processing
+
+    public MyStream(
+        @Qualifier("originKafka") KafkaConfigSource originKafkaConfig,
+        @Qualifier("destinationKafka") KafkaConfigSource destinationKafkaConfig,
+        @Qualifier("originTopic") String originTopic,
+        @Qualifier("destinationTopic") String destinationTopic,
+        MyApplicationService service
+    ) {
+        this.originKafkaConfig = originKafkaConfig;
+        this.destinationKafkaConfig = destinationKafkaConfig;
+        this.originTopic = originTopic;
+        this.destinationTopic = destinationTopic;
+        this.service = service;
+    }
+    
+    // Omitted body for brevity
+}
+```
+
+### Binding
+In order for Spring to manage the lifecycle of our stream, we need to annotate it with `@AutoConfigureStream`:
+
+```java
+import io.atleon.core.SelfConfigurableAloStream;
+import io.atleon.spring.AutoConfigureStream;
+
+@AutoConfigureStream
+public class MyStream extends SelfConfigurableAloStream {
+    ...
+}
+```
+
+## Separated `AloStreamConfig` and `Alostream`
+The following instructions show how to separately define and bind `AloStreamConfig` and `AloStream`. This is a lower-level configuration and may be desirable if you want fine-grained control over how your stream and configs are bound.
 
 ### Making AloStreamConfig Discoverable
 Your `AloStreamConfig` classes need to be registered with Spring, which is usually/modernly done with annotations. Atleon provides a custom annotation, `@AutoConfigureStream`, which is used for automatic binding. You can also use `@org.springframework.stereotype.Component` if you want to bind your Config and Stream manually.
@@ -6,6 +62,7 @@ Your `AloStreamConfig` classes need to be registered with Spring, which is usual
 Example binding using `@AutoConfigureStream`:
 ```java
 import io.atleon.core.AloStreamConfig;
+import io.atleon.kafka.KafkaConfigSource;
 import io.atleon.spring.AutoConfigureStream;
 import org.springframework.beans.factory.annotation.Qualifier;
 
@@ -14,26 +71,26 @@ import java.util.Map;
 @AutoConfigureStream(MyStream.class)
 public class MyStreamConfig implements AloStreamConfig {
 
-    private final Map<String, ?> sourceKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+    private final KafkaConfigSource originKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
 
-    private final Map<String, ?> destinationKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+    private final KafkaConfigSource destinationKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
 
-    private final String sourceTopic;
+    private final String originTopic;
 
     private final String destinationTopic;
 
     private final MyApplicationService service; // Some application service to delegate to for processing
 
     public MyStreamConfig(
-        @Qualifier("sourceKafka") Map<String, ?> sourceKafkaConfig,
-        @Qualifier("destinationKafka") Map<String, ?> destinationKafkaConfig,
-        @Qualifier("sourceTopic") String sourceTopic,
+        @Qualifier("originKafka") KafkaConfigSource originKafkaConfig,
+        @Qualifier("destinationKafka") KafkaConfigSource destinationKafkaConfig,
+        @Qualifier("originTopic") String originTopic,
         @Qualifier("destinationTopic") String destinationTopic,
         MyApplicationService service
     ) {
-        this.sourceKafkaConfig = sourceKafkaConfig;
+        this.originKafkaConfig = originKafkaConfig;
         this.destinationKafkaConfig = destinationKafkaConfig;
-        this.sourceTopic = sourceTopic;
+        this.originTopic = originTopic;
         this.destinationTopic = destinationTopic;
         this.service = service;
     }
@@ -83,6 +140,26 @@ public class StreamConfiguration {
 }
 ```
 
+### ConfigSource Binding
+Your stream definitions/configurations will be dependent on some extension of `ConfigSource`. These beans can be configured manually, or they can be configured through application properties, like the following:
+
+```yaml
+atleon:
+  config.sources:
+    - type: kafka
+      name: originKafkaConfig
+      bootstrap.servers: localhost:9092
+    - type: rabbitMQ
+      name: originRabbitMQConfig
+      host: localhost
+    - type: sqs
+      name: originSqsConfig
+    - type: sns
+      name: originSnsConfig
+```
+
+Where applicable, the properties provided in ConfigSource definitions support native configuration properties, i.e. `bootstrap.servers` for Kafka, `host` for RabbitMQ, etc.
+
 ### REST Management
 You can enable management of registered resources by setting `atleon.management.rest.enabled` to `true`. This will enable REST endpoints under the path `atleonManagement`. This path can be overridden by setting `atleon.management.rest.path`.
 
@@ -96,3 +173,9 @@ The following endpoints are exposed:
 | `PUT atleonManagement/streams/{name}/start` | Starts stream with given name        |
 
 Note that REST endpoints and DTOs are annotated with Swagger documentation, so integrating your application with a Swagger UI will provide a nicer graphical interface for the exposed REST endpoints.
+
+### Tooling
+Atleon provides wiring for certain infrastructure tooling within a Spring application's lifecycle
+
+#### RabbitMQ Routing Initialization
+You can define a bean of type `io.atleon.spring.RabbitMQRoutingInitialization` to make it such that exchanges, queues, and bindings are set up correctly at application runtime.

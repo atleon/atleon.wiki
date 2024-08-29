@@ -74,14 +74,16 @@ public class MyStream extends AloStream<MyStreamConfig> {
     @Override
     public Disposable startDisposable(MyStreamConfig config) {
         AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+        Scheduler scheduler = newBoundedElasticScheduler(1);
 
         return config.buildKafkaMessageReceiver()
             .receiveAloRecords(config.getSourceTopic())
-            .publishOn(Schedulers.boundedElastic())
+            .publishOn(scheduler)
             .map(record -> config.getService().transform(record.value()))
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
+            .doFinally(__ -> scheduler.dispose())
             .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
@@ -118,15 +120,17 @@ public class MyStream extends AloStream<MyStreamConfig> {
     @Override
     public Disposable startDisposable(MyStreamConfig config) {
         AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+        Scheduler scheduler = newBoundedElasticScheduler(1);
 
         return config.buildKafkaMessageReceiver()
             .receiveAloRecords(config.getSourceTopic())
             .groupByStringHash(ConsumerRecord::key, config.getConcurrency())
-            .innerPublishOn(Schedulers.boundedElastic())
+            .innerPublishOn(scheduler)
             .innerMap(record -> config.getService().transform(record.value()))
             .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
+            .doFinally(__ -> scheduler.dispose())
             .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
@@ -165,16 +169,18 @@ public class MyStream extends AloStream<MyStreamConfig> {
     @Override
     public Disposable startDisposable(MyStreamConfig config) {
         AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+        Scheduler scheduler = newBoundedElasticScheduler(1);
 
         return config.buildKafkaMessageReceiver()
             .receiveAloRecords(config.getSourceTopic())
             .mapNotNull(ConsumerRecord::value)
             .bufferTimeout(config.getBatchSize(), config.getBatchDuration())
-            .publishOn(Schedulers.boundedElastic(), Integer.MAX_VALUE)
+            .publishOn(scheduler, Integer.MAX_VALUE)
             .flatMapCollection(batch -> config.getService().transformMany(batch))
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
+            .doFinally(__ -> scheduler.dispose())
             .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
@@ -209,16 +215,18 @@ public class MyStream extends AloStream<MyStreamConfig> {
     @Override
     public Disposable startDisposable(MyStreamConfig config) {
         AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+        Scheduler scheduler = newBoundedElasticScheduler(1);
 
         return config.buildKafkaMessageReceiver()
             .receiveAloRecords(config.getSourceTopic())
             .groupByStringHash(ConsumerRecord::key, config.getConcurrency())
             .innerBufferTimeout(config.getBatchSize(), config.getBatchDuration())
-            .innerPublishOn(Schedulers.boundedElastic(), Integer.MAX_VALUE)
+            .innerPublishOn(scheduler, Integer.MAX_VALUE)
             .innerMap(record -> config.getService().transform(record.value()))
             .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
             .resubscribeOnError(config.name())
             .doFinally(sender::close)
+            .doFinally(__ -> scheduler.dispose())
             .subscribe(new DefaultAloSenderResultSubscriber<>());
     }
 }
@@ -251,11 +259,14 @@ public class MyStream extends AloStream<MyStreamConfig> {
 
     @Override
     public Disposable startDisposable(MyStreamConfig config) {
+        Scheduler scheduler = newBoundedElasticScheduler(1);
+
         return config.buildKafkaMessageReceiver()
             .receiveAloValues(config.getSourceTopic())
-            .publishOn(Schedulers.boundedElastic())
+            .publishOn(scheduler)
             .consume(record -> config.getService().handle(record.value()))
             .resubscribeOnError(config.name())
+            .doFinally(__ -> scheduler.dispose())
             .subscribe();
     }
 }

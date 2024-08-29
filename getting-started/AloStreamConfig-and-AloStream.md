@@ -3,9 +3,9 @@ The main entry point into Atleon is through [AloStreamConfig](../tree/main/core/
 * `AloStreamConfig` is the interface used to configure and build the resources needed to define a message processing pipeline
 * `AloStream` is to be extended and contain the message processing pipeline definition
 
-Separating the pipeline definition from its configuration allows defining a reusable stream that can be dynamically configured. It also separates the pipeline definition from *how* the resources it needs are sourced, i.e. through a dependency injection framework like Spring.
+Separating the pipeline definition from its configuration allows defining a reusable stream that can be dynamically configured. It may also separate the pipeline definition from *how* the resources it needs are sourced, i.e. through a dependency injection. However, when using certain frameworks (like Spring), it is possible to inject dependencies into the `AloStream` itself, and it can therefore be more convenient/intuitive to use `SelfConfigurableAloStream`, which removes the need to define an `AloStreamConfig` separately from your `AloStream`. 
 
-An example `AloStreamConfig` based on Kafka might look like the following:
+We'll first walk through the case where `AloStreamConfig` is defined separately from `AloStream`. An example `AloStreamConfig` based on Kafka might look like the following:
 
 ```java
 import io.atleon.core.AloStreamConfig;
@@ -17,55 +17,49 @@ import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 
-import java.util.Map;
-
 public class MyStreamConfig implements AloStreamConfig {
 
-    private final Map<String, ?> sourceKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+    private final KafkaConfigSource originKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
 
-    private final Map<String, ?> destinationKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+    private final KafkaConfigSource destinationKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
 
-    private final String sourceTopic;
+    private final String originTopic;
 
     private final String destinationTopic;
 
     private final MyApplicationService service; // Some application service to delegate to for processing
 
     public MyStreamConfig(
-        Map<String, ?> sourceKafkaConfig,
-        Map<String, ?> destinationKafkaConfig,
-        String sourceTopic,
+        KafkaConfigSource originKafkaConfig,
+        KafkaConfigSource destinationKafkaConfig,
+        String originTopic,
         String destinationTopic,
         MyApplicationService service
     ) {
-        this.sourceKafkaConfig = sourceKafkaConfig;
+        this.originKafkaConfig = originKafkaConfig;
         this.destinationKafkaConfig = destinationKafkaConfig;
-        this.sourceTopic = sourceTopic;
+        this.originTopic = originTopic;
         this.destinationTopic = destinationTopic;
         this.service = service;
     }
 
-    public AloKafkaReceiver<String, String> buildKafkaMessageReceiver() {
-        KafkaConfigSource configSource = KafkaConfigSource.useClientIdAsName()
-            .with(CommonClientConfigs.CLIENT_ID_CONFIG, name())
-            .withAll(sourceKafkaConfig)
+    public AloKafkaSender<String, String> buildKafkaMessageSender() {
+        return originKafkaConfig.withClientId(name())
+            .with(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName())
+            .with(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName())
+            .as(AloKafkaSender::create);
+    }
+
+   public AloKafkaReceiver<String, String> buildKafkaMessageReceiver() {
+        return originKafkaConfig.withClientId(name())
             .with(ConsumerConfig.GROUP_ID_CONFIG, "my-application-my-stream")
             .with(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName())
-            .with(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName());
-        return AloKafkaReceiver.from(configSource);
-    }
+            .with(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName())
+            .as(AloKafkaReceiver::create);
+   }
 
-    public AloKafkaSender<String, String> buildKafkaMessageSender() {
-        KafkaConfigSource configSource = KafkaConfigSource.useClientIdAsName()
-            .with(CommonClientConfigs.CLIENT_ID_CONFIG, name())
-            .withAll(destinationKafkaConfig)
-            .with(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName())
-            .with(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-        return AloKafkaSender.from(configSource);
-    }
-
-    public String getSourceTopic() {
-        return sourceTopic;
+    public String getOriginTopic() {
+        return originTopic;
     }
 
     public String getDestinationTopic() {
@@ -95,7 +89,7 @@ public class MyStream extends AloStream<MyStreamConfig> {
         AloKafkaSender<String, String> sender = config.buildKafkaMessageSender(); // (1)
 
         return config.buildKafkaMessageReceiver() // (2)
-            .receiveAloRecords(config.getSourceTopic()) // (3)
+            .receiveAloRecords(config.getOriginTopic()) // (3)
             .map(record -> config.getService().transform(record.value())) // (4)
             .transform(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1))) // (5)
             .resubscribeOnError(config.name()) // (6)
@@ -122,3 +116,67 @@ The above stream definition does the following:
 8. Trigger the pipeline by subscribing with a `Subscriber` that positively acknowledges each sent result that does not have an error
    1. If sending any given message results in an error, the result will be negatively acknowledged ("nacknowledged")
    2. Negatively acknowledging a result causes an error to be emitted in the receiver. Coupled with `.resubscribeOnError`, this will cause previous messages that could not be fully processed to be consumed again
+
+If/when it is possible to use `SelfConfigurableAloStream`, the consolidated `AloStream` from above looks like this:
+
+```java
+import io.atleon.core.DefaultAloSenderResultSubscriber;
+import io.atleon.core.SelfConfigurableAloStream;
+import io.atleon.kafka.AloKafkaSender;
+import reactor.core.Disposable;
+
+public class MyStream extends SelfConfigurableAloStream {
+
+    private final KafkaConfigSource originKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+
+    private final KafkaConfigSource destinationKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+
+    private final String originTopic;
+
+    private final String destinationTopic;
+
+    private final MyApplicationService service; // Some application service to delegate to for processing
+   
+    public MyStream(
+        KafkaConfigSource originKafkaConfig,
+        KafkaConfigSource destinationKafkaConfig,
+        String originTopic,
+        String destinationTopic,
+        MyApplicationService service
+    ) {
+        this.originKafkaConfig = originKafkaConfig;
+        this.destinationKafkaConfig = destinationKafkaConfig;
+        this.originTopic = originTopic;
+        this.destinationTopic = destinationTopic;
+        this.service = service;
+    }
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = buildKafkaMessageSender();
+
+        return buildKafkaMessageReceiver()
+            .receiveAloRecords(originTopic)
+            .map(record -> service.transform(record.value()))
+            .transform(sender.sendAloValues(destinationTopic, message -> message.substring(0, 1)))
+            .resubscribeOnError(name())
+            .doFinally(sender::close)
+            .subscribe(new DefaultAloSenderResultSubscriber());
+    }
+
+    private AloKafkaSender<String, String> buildKafkaMessageSender() {
+        return originKafkaConfig.withClientId(name())
+            .with(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName())
+            .with(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName())
+            .as(AloKafkaSender::create);
+    }
+
+    private AloKafkaReceiver<String, String> buildKafkaMessageReceiver() {
+        return originKafkaConfig.withClientId(name())
+            .with(ConsumerConfig.GROUP_ID_CONFIG, "my-application-my-stream")
+            .with(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName())
+            .with(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class.getName())
+            .as(AloKafkaReceiver::create);
+    }
+}
+```
