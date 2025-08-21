@@ -16,14 +16,11 @@ import org.apache.kafka.common.serialization.StringDeserializer;
 public class BasicReceiverExample {
 
     public static void main(String[] args) {
-        Map<String, Object> consumerProperties = new HashMap<>();
-        consumerProperties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-        consumerProperties.put(ConsumerConfig.GROUP_ID_CONFIG, "my-consumer-group");
-        consumerProperties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        consumerProperties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-
         KafkaReceiverOptions<String, String> options = KafkaReceiverOptions.<String, String>newBuilder()
-            .consumerProperties(consumerProperties)
+            .consumerProperty(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .consumerProperty(ConsumerConfig.GROUP_ID_CONFIG, "my-consumer-group")
+            .consumerProperty(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
+            .consumerProperty(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
             .build();
 
         KafkaReceiver<String, String> receiver = KafkaReceiver.create(options);
@@ -107,13 +104,10 @@ import org.apache.kafka.common.serialization.StringSerializer;
 public class BasicSenderExample {
 
     public static void main(String[] args) {
-        Map<String, Object> producerProperties = new HashMap<>();
-        producerProperties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-        producerProperties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        producerProperties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-
         KafkaSenderOptions<String, String> options = KafkaSenderOptions.<String, String>newBuilder()
-            .producerProperties(producerProperties)
+            .producerProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .producerProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
+            .producerProperty(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
             .build();
 
         KafkaSender<String, String> sender = KafkaSender.create(options);
@@ -195,14 +189,11 @@ public class ErrorHandlingSenderExample {
 public class TransactionalSenderExample {
 
     public static void main(String[] args) {
-        Map<String, Object> producerProperties = new HashMap<>();
-        producerProperties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-        producerProperties.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, "my-transaction-id");
-        producerProperties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        producerProperties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-
         KafkaSenderOptions<String, String> options = KafkaSenderOptions.<String, String>newBuilder()
-            .producerProperties(producerProperties)
+            .producerProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .producerProperty(ProducerConfig.TRANSACTIONAL_ID_CONFIG, "my-transaction-id")
+            .producerProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
+            .producerProperty(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
             .build();
 
         KafkaSender<String, String> sender = KafkaSender.create(options);
@@ -257,27 +248,21 @@ public class ExactlyOnceProcessingExample {
         String outputTopic = "output-topic";
 
         // 1. Configure transactional producer
-        Map<String, Object> producerProperties = new HashMap<>();
-        producerProperties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-        producerProperties.put(ProducerConfig.TRANSACTIONAL_ID_CONFIG, "my-transactional-id");
-        producerProperties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        producerProperties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-
         KafkaSenderOptions<String, String> senderOptions = KafkaSenderOptions.<String, String>newBuilder()
-            .producerProperties(producerProperties)
+            .producerProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .producerProperty(ProducerConfig.TRANSACTIONAL_ID_CONFIG, "my-transactional-id")
+            .producerProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
+            .producerProperty(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
             .build();
 
         KafkaSender<String, String> sender = KafkaSender.create(senderOptions);
 
         // 2. Configure consumer
-        Map<String, Object> consumerProperties = new HashMap<>();
-        consumerProperties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
-        consumerProperties.put(ConsumerConfig.GROUP_ID_CONFIG, "my-processor-group");
-        consumerProperties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        consumerProperties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-
         KafkaReceiverOptions<String, String> receiverOptions = KafkaReceiverOptions.<String, String>newBuilder()
-            .consumerProperties(consumerProperties)
+            .consumerProperty(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .consumerProperty(ConsumerConfig.GROUP_ID_CONFIG, "my-processor-group")
+            .consumerProperty(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
+            .consumerProperty(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
             .build();
 
         KafkaReceiver<String, String> receiver = KafkaReceiver.create(receiverOptions);
