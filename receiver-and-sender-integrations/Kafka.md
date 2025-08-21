@@ -288,11 +288,12 @@ public class ExactlyOnceProcessingExample {
             .subscribe();
         
         // 4. Configure read_committed downstream consumption
-        Map<String, Object> downstreamConsumerProperties = new HashMap<>(consumerProperties);
-        downstreamConsumerProperties.put(ConsumerConfig.ISOLATION_LEVEL_CONFIG, "read_committed");
-
         KafkaReceiverOptions<String, String> downstreamReceiverOptions = KafkaReceiverOptions.<String, String>newBuilder()
-            .consumerProperties(downstreamConsumerProperties)
+            .consumerProperty(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .consumerProperty(ConsumerConfig.GROUP_ID_CONFIG, "my-processor-group")
+            .consumerProperty(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
+            .consumerProperty(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
+            .consumerProperty(ConsumerConfig.ISOLATION_LEVEL_CONFIG, "read_committed")
             .build();
 
         KafkaReceiver<String, String> downstreamReceiver = KafkaReceiver.create(downstreamReceiverOptions);
