@@ -5,7 +5,7 @@ It is commonly desirable to attach certain metadata to the processing lifecycle 
 
 The ability to associate metadata with the active processing context makes it easier to implement diagnostic and verification functionalities, without having to explicitly bundle (or pollute) your data models with this information. For example, you might want to store the time at which a given operation is completed in order to provide fine-grained timing metrics. As another example, you might want to set feature flags at the beginning of processing which are active throughout the processing of a given data element.
 
-Atleon provides functionality for setting, propagating, and querying processing metadata through [AloContext](../tree/main/core/src/main/java/io/atleon/context/AloContext.java). Enablement of `AloContext` must be done using [`ContextActivatingAloDecorator`](../tree/main/core/src/main/java/io/atleon/context/ContextActivatingAloDecorator.java).
+Atleon provides functionality for setting, propagating, and querying processing metadata through [AloContext](../tree/main/core/src/main/java/io/atleon/context/AloContext.java). Enablement of `AloContext` must be done using [`ContextActivatingAloDecorator`](../tree/main/core/src/main/java/io/atleon/context/ContextActivatingAloDecorator.java). For supported infrastructures, including the dependency `io.atleon:atleon-context-auto` on your classpath (i.e. Maven, Gradle, etc.) will automatically enable this decoration of `Alo` elements.
 
 When enabled, you can access the active context using `AloContext::active`. Context values are set and queried using `AloContext.Key<T>`. Keys require specifying how to reduce values when many-to-one operations are applied in a stream. See `AloContext.Key` for more information.
 
