@@ -1,7 +1,7 @@
-You can decorate the processing of data in your message processing pipelines with various decorator and observer interfaces:
-- [`MeteringAloSignalListenerFactory`](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalListenerFactory.java) exports metrics about reactive signals at any given point of a reactive `Alo` pipeline (e.g. throughput, errors, etc.)
-- [`MeteringAloDecorator`](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) exports metrics concerning `Alo` processing, like processing duration (reception to acknowledgement)
-- [`MeteringAloQueueListener`](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloQueueListener.java) exports metrics concerning the queuing of `Alo` acknowledgement when active (e.g. number of in-flight `Alo` elements)
+You can decorate the processing of elements in your message processing pipelines with various decorator and observer interfaces:
+- [`MeteringAloSignalListenerFactory`](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloSignalListenerFactory.java) exports metrics about reactive signals at any given point in a reactive `Alo` pipeline (e.g. throughput, (uncaught) errors, etc.)
+- [`MeteringAloDecorator`](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloDecorator.java) exports metrics regarding `Alo` processing, like processing duration (reception emission to acknowledgement)
+- [`MeteringAloQueueListener`](../tree/main/observability/micrometer/src/main/java/io/atleon/micrometer/MeteringAloQueueListener.java) exports metrics regarding the queuing of `Alo` acknowledgement when active (e.g. number of in-flight `Alo` elements)
 
 These resources are available through the following dependency:
 
@@ -15,7 +15,7 @@ These resources are available through the following dependency:
 </dependencies>
 ```
 
-It is possible to have these decorations automatically applied to `Alo` items and Receivers by including the following auto-decoration dependency:
+It is possible to have these decorations automatically applied to `Alo` elements and Receivers by including the following auto-decoration dependency:
 
 ```xml
 <dependencies>
@@ -54,9 +54,9 @@ The following metrics about `Alo` processing are exported using `MeteringAloDeco
 #### Alo Queueing
 Certain broker infrastructures make use of [acknowledgement queueing](Alo,-AloFlux,-and-AloDecorator#Alo) in order to guarantee at least once processing. The following metrics are exported regarding that in-process queuing.
 
-| Broker | Metric                             | Type  | Tags                                                                                                                                   | Description                                                                                                    |
-|--------|------------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
-| Kafka  | `atleon.alo.queue.in.flight.kafka` | Gauge | `client_id`: The client ID of the stream<br> `topic`: The topic being consumed from<br> `partition`: The partition being consumed from | Indicates the number of in-flight (i.e. records whose offsets are not yet eligible for commitment) `Alo` items |
+| Broker | Metric                             | Type  | Tags                                                                                                                                   | Description                                                                                                       |
+|--------|------------------------------------|-------|----------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| Kafka  | `atleon.alo.queue.in.flight.kafka` | Gauge | `client_id`: The client ID of the stream<br> `topic`: The topic being consumed from<br> `partition`: The partition being consumed from | Indicates the number of in-flight (i.e. records whose offsets are not yet eligible for commitment) `Alo` elements |
 
 ### Native Infrastructure metrics
 The `atleon-micrometer` module also provides bridges for certain native metrics.

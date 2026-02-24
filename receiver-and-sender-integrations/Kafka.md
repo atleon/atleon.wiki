@@ -88,6 +88,45 @@ public class AutoAckReceiverExample {
 }
 ```
 
+### Bounded Consumption
+Atleon also supports consuming a finite range of data from Kafka topics. Here are some examples:
+
+```java
+import java.util.Collections;
+
+public class BoundedConsumptionExample {
+
+    public static void main(String[] args) {
+        KafkaReceiverOptions<String, String> options = KafkaReceiverOptions.<String, String>newBuilder()
+            .consumerProperty(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .consumerProperty(ConsumerConfig.GROUP_ID_CONFIG, "my-consumer-group") // Required for stateful consumption
+            .consumerProperty(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
+            .consumerProperty(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
+            .commitlessOffsets(true) // Make consumption stateless, if desired
+            .build();
+
+        KafkaReceiver<String, String> receiver = KafkaReceiver.create(options);
+
+        Instant now = Instant.now();
+        OffsetRange earliestToLatest = OffsetCriteria.earliest().to(OffsetCriteria.latest());
+        OffsetRange lastDay = OffsetCriteria.timestamp(now.minus(Duration.ofDays(1)))
+            .to(OffsetCriteria.timestamp(now));
+
+        List<ConsumerRecord<String, String>> snapshotRecords = receiver
+            .receiveAutoAckInRanges(Collections.singletonList("topic"), earliestToLatest)
+            .concatMap(Function.identity()) // Must ensure acknowledgement triggering
+            .collectList()
+            .block();
+        List<ConsumerRecord<String, String>> lastDayRecords = receiver
+            .receiveManualInRanges("topic", lastDay)
+            .doOnNext(KafkaReceiverRecord::acknowledge)
+            .map(KafkaReceiverRecord::consumerRecord)
+            .collectList()
+            .block();
+    }
+}
+```
+
 ## Low-Level KafkaSender
 
 `io.atleon.kafka.KafkaSender` provides low-level reactive production of Kafka records. Records are wrapped as `KafkaSenderRecord` objects and results are emitted as `KafkaSenderResult` objects.
@@ -324,7 +363,7 @@ This setup ensures that your stream processing application achieves exactly-once
 ## `Alo` Kafka Receiver
 Reception of Kafka records can be decorated with Atleon's `Alo` abstraction, which enables transparent management of acknowledgement, propagation of per-element context (metrics, tracing, metadata, etc.), and convenient infrastructure interoperability. In order to receive messages from Kafka, you will need to construct an [AloKafkaReceiver](../tree/main/infrastructures/kafka/src/main/java/io/atleon/kafka/AloKafkaReceiver.java). `AloKafkaReceiver` is backed by a [Kafka Consumer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/KafkaConsumer.html) and can be configured with all of the natively supported configs from [ConsumerConfig](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/ConsumerConfig.html).
 
-The following table shows all of the **required** configurations for building an `AloKafkaReceiver`:
+The following table shows all the **required** configurations for building an `AloKafkaReceiver`:
 
 | Configuration        | Description                                                                                   | Example                                                      |
 |----------------------|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------|
@@ -350,7 +389,7 @@ public class Example {
             .with(ConsumerConfig.GROUP_ID_CONFIG, "my-application-my-stream")
             .with(ConsumerConfig.KEY_DESERIALIZER_CONFIG, StringDeserializer.class.getName())
             .with(ConsumerConfig.VALUE_DESERIALIZER_CONFIG, StringDeserializer.class.getName());
-        return AloKafkaReceiver.from(configSource);
+        return AloKafkaReceiver.create(configSource);
     }
 }
 ```
@@ -384,11 +423,113 @@ public class Example {
             .with(CommonClientConfigs.CLIENT_ID_CONFIG, "my-stream")
             .with(ProducerConfig.KEY_SERIALIZER_CONFIG, StringSerializer.class.getName())
             .with(ProducerConfig.VALUE_SERIALIZER_CONFIG, StringSerializer.class.getName());
-        return AloKafkaSender.from(configSource);
+        return AloKafkaSender.create(configSource);
     }
 }
 ```
 
 Once you have an `AloKafkaSender`, you can use its `send*` methods to send a single message at a time, send a `Publisher` of `Alo` items referencing Kafka data (which an `AloFlux` is), as well as send `Publisher` of non-`Alo` items. Note that the result of invoking any `send` method is a `Publisher` of [KafkaSenderResult](../tree/main/infrastructures/kafka/src/main/java/io/atleon/kafka/KafkaSenderResult.java) which must be subscribed to in order for messages to actually be sent. 
 
-Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java).
+Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/base/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java).
+
+## Advanced Usage
+
+The following options are available for advanced client usage/configurations.
+
+### Authenticating with (m)TLS/SSL
+
+As receiver and sender clients are built on top of [KafkaConsumer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/KafkaConsumer.html) and [KafkaProducer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/producer/KafkaProducer.html) respectively, you can configure (m)TLS/SSL according to [available documentation](https://docs.confluent.io/platform/current/kafka/configure-mds/mutual-tls-auth-rbac.html#ak-tls-ssl-settings). The following example shows how to configure Atleon clients with (m)TLS/SSL:
+
+```java
+import io.atleon.kafka.AloKafkaReceiver;
+import io.atleon.kafka.KafkaConfigSource;
+import io.atleon.kafka.KafkaReceiver;
+import io.atleon.kafka.KafkaReceiverOptions;
+import org.apache.kafka.common.config.SslConfigs;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.common.serialization.StringDeserializer;
+
+import java.util.HashMap;
+
+public class TlsExample {
+    public static KafkaReceiver<String, String> buildKafkaReceiver() {
+        KafkaReceiverOptions<String, String> options = KafkaReceiverOptions.<String, String>newBuilder()
+            .consumerProperties(consumerProperties())
+            .build();
+        return KafkaReceiver.create(options);
+    }
+
+    public static AloKafkaReceiver<String, String> buildAloKafkaReceiver() {
+        return KafkaConfigSource.useClientIdAsName()
+            .withAll(consumerProperties())
+            .as(AloKafkaReceiver::create);
+    }
+
+    private static Map<String, Object> consumerProperties() {
+        Map<String, String> consumerProperties = new HashMap<>();
+        consumerProperties.put(ConsumerConfig.CLIENT_ID_CONFIG, "client-id");
+        consumerProperties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        consumerProperties.put(ConsumerConfig.GROUP_ID_CONFIG, "my-processor-group");
+        consumerProperties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        consumerProperties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        consumerProperties.put(SslConfigs.SSL_PROTOCOL_CONFIG, "SSL");
+        consumerProperties.put(SslConfigs.SSL_TRUSTSTORE_LOCATION_CONFIG, "/etc/kafka/secrets/.../client.truststore.jks");
+        consumerProperties.put(SslConfigs.SSL_TRUSTSTORE_PASSWORD_CONFIG, "<password>");
+        consumerProperties.put(SslConfigs.SSL_KEYSTORE_LOCATION_CONFIG, "/etc/kafka/secrets/.../client.keystore.jks");
+        consumerProperties.put(SslConfigs.SSL_KEYSTORE_PASSWORD_CONFIG, "<password>");
+        consumerProperties.put(SslConfigs.SSL_KEY_PASSWORD_CONFIG, "<password>");
+        return consumerProperties;
+    }
+}
+```
+
+#### (m)TLS/SSL via Spring `SslBundle`
+
+If you are developing in a Spring Boot application and using Spring's [`SslBundle`](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/ssl/SslBundle.html) to drive (m)TLS/SSL authentication, you can leverage Spring's provided implementation of [`SslEngineFactory`](https://kafka.apache.org/31/javadoc/org/apache/kafka/common/security/auth/SslEngineFactory.html) to configure authentication.
+
+```java
+import io.atleon.kafka.AloKafkaReceiver;
+import io.atleon.kafka.KafkaConfigSource;
+import io.atleon.kafka.KafkaReceiver;
+import io.atleon.kafka.KafkaReceiverOptions;
+import org.apache.kafka.common.config.SslConfigs;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.springframework.boot.autoconfigure.kafka.SslBundleSslEngineFactory;
+import org.springframework.boot.ssl.SslBundle;
+import org.springframework.boot.ssl.SslBundles;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import java.util.HashMap;
+
+@Configuration
+public class TlsExample {
+    @Bean
+    public KafkaReceiver<String, String> kafkaReceiver(SslBundles sslBundles) {
+        KafkaReceiverOptions<String, String> options = KafkaReceiverOptions.<String, String>newBuilder()
+            .consumerProperties(consumerProperties(sslBundles.getBundle("kafka")))
+            .build();
+        return KafkaReceiver.create(options);
+    }
+
+    @Bean
+    public AloKafkaReceiver<String, String> buildAloKafkaReceiver(SslBundles sslBundles) {
+        return KafkaConfigSource.useClientIdAsName()
+            .withAll(consumerProperties(sslBundles.getBundle("kafka")))
+            .as(AloKafkaReceiver::create);
+    }
+
+    private static Map<String, Object> consumerProperties(SslBundle sslBundle) {
+        Map<String, String> consumerProperties = new HashMap<>();
+        consumerProperties.put(ConsumerConfig.CLIENT_ID_CONFIG, "client-id");
+        consumerProperties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        consumerProperties.put(ConsumerConfig.GROUP_ID_CONFIG, "my-processor-group");
+        consumerProperties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        consumerProperties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        consumerProperties.put(SslConfigs.SSL_ENGINE_FACTORY_CLASS_CONFIG, SslBundleSslEngineFactory.class.getName());
+        consumerProperties.put(SslBundle.class.getName(), sslBundle);
+        return consumerProperties;
+    }
+}
+```

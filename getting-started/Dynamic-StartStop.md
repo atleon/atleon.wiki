@@ -1,4 +1,4 @@
-`AloStream` implementations can be configured to dynamically start and stop using the [StarterStopperConfig](../tree/main/core/src/main/java/io/atleon/core/StarterStopperConfig.java) interface. The process for this is:
+`AloStream` implementations can be configured to dynamically start and stop using the [StarterStopperConfig](../tree/main/base/core/src/main/java/io/atleon/core/StarterStopperConfig.java) interface. The process for this is:
 
 1. Update your `AloStreamConfig` to implement `StarterStopperConfig`
 2. Implement the config method to return an implementation of `StarterStopper`

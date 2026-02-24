@@ -1,4 +1,4 @@
-You can decorate the consumption and processing of data in your message processing pipelines using extensions of [TracingAloConsumptionDecorator](../tree/main/observability/opentracing/src/main/java/io/atleon/opentracing/TracingAloConsumptionDecorator.java). This decoration causes traces concerning `Alo` operations to be exported through Opentracing and is available through the following dependency:
+You can decorate the consumption and processing of data in your message processing pipelines with distributed tracing using extensions of [TracingAloConsumptionDecorator](../tree/main/observability/opentracing/src/main/java/io/atleon/opentracing/TracingAloConsumptionDecorator.java). This decoration causes traces on `Alo` operations to be exported through Opentracing and is available through the following dependency:
 
 ```xml
 <dependencies>
@@ -23,8 +23,8 @@ It is possible to have Opentracing decoration automatically applied to `Alo` ite
 </dependencies>
 ```
 
-### Tracing Behavior
-Each received message is treated as its own context and will have a `Span` associated with it. That `Span` will be activated upon entry to any given mapping operation and deactivated on exit. The same span is propagated with each message transformation, including one-to-one mappings and one-to-many ("fan-out") operations. With "fan-in" operations, such as deduplication or microbatching, a *new* span is created (when more than one message is fanned in) with each of the originating messages' spans linked as parents of the fan-in span.
+### Distributed Tracing Behavior
+Each received message is treated as its own context and will have a `Span` associated with it. That `Span` will be activated upon entry to any given mapping operation and deactivated on return. The same span is propagated with each message transformation, including one-to-one mappings and one-to-many ("fan-out") operations. With "fan-in" operations, such as deduplication or micro-batching, a *new* span is created (when more than one message is fanned in), and indicates that it "follows" from each of the originating messages' spans.
 
 ### Exported Span Names and Tags
 The exported span names and tags are based on the message broker infrastructure being consumed from:

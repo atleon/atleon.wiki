@@ -1,7 +1,7 @@
-In order to wire Atleon streams to Spring, we need to bind the appropriate `AloStreamConfig` types to corresponding `AloStream` implementations. This is done (either automatically or manually) through [AloStreamApplicationListener](../tree/main/spring/io/atleon/spring/AloApplicationListener.java). A likely more convenient option is to extend/implement `SelfConfigurableAloStream`.
+In order to wire Atleon streams to Spring, we need to bind the appropriate `AloStreamConfig` types to corresponding `AloStream` implementations. This is done (either automatically or manually) through [AloStreamApplicationListener](../tree/main/spring/io/atleon/spring/AloApplicationListener.java). A more convenient option is to extend/implement `SelfConfigurableAloStream` or `SpringAloStream`.
 
-## Consolidated `SelfConfigurableAloStream`
-The most convenient method of adding a stream to a Spring application is by extending `SelfConfigurableAloStream`.
+## Consolidated `SelfConfigurableAloStream` or `SpringAloStream`
+The most convenient method of adding a stream to a Spring application (compared to implementing separate `AloStreamConfig` and `AloStream`) is by extending `SelfConfigurableAloStream` or `SpringAloStream`.
 
 ### Defining a Self-Configurable `AloStream`
 A self-configurable `AloStream` in Spring looks like the following:
@@ -25,8 +25,8 @@ public class MyStream extends SelfConfigurableAloStream {
     public MyStream(
         @Qualifier("originKafka") KafkaConfigSource originKafkaConfig,
         @Qualifier("destinationKafka") KafkaConfigSource destinationKafkaConfig,
-        @Qualifier("originTopic") String originTopic,
-        @Qualifier("destinationTopic") String destinationTopic,
+        @Value("${stream.kafka.origin.topic}") String originTopic,
+        @Value("${stream.kafka.destination.topic}") String destinationTopic,
         MyApplicationService service
     ) {
         this.originKafkaConfig = originKafkaConfig;
@@ -40,15 +40,47 @@ public class MyStream extends SelfConfigurableAloStream {
 }
 ```
 
+Extending `SpringAloStream` would look something like this:
+
+```java
+import io.atleon.core.SelfConfigurableAloStream;
+import io.atleon.kafka.KafkaConfigSource;
+import io.atleon.spring.SpringAloStream;
+
+public class MyStream extends SpringAloStream {
+
+    private final KafkaConfigSource originKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+
+    private final KafkaConfigSource destinationKafkaConfig; // Should contain entry for "bootstrap.servers", at minimum
+
+    private final String originTopic;
+
+    private final String destinationTopic;
+
+    private final MyApplicationService service; // Some application service to delegate to for processing
+
+    public MyStream(ApplicationContext context) {
+        super(context);
+        this.originKafkaConfig = context.getBean("originKafka", KafkaConfigSource.class);
+        this.destinationKafkaConfig = context.getBean("destinationKafka", KafkaConfigSource.class);
+        this.originTopic = getRequiredProperty("stream.kafka.origin.topic");
+        this.destinationTopic = getRequiredProperty("stream.kafka.destination.topic");
+        this.service = context.getBean(MyApplicationService.class);
+    }
+    
+    // Omitted body for brevity
+}
+```
+
 ### Binding
 In order for Spring to manage the lifecycle of our stream, we need to annotate it with `@AutoConfigureStream`:
 
 ```java
-import io.atleon.core.SelfConfigurableAloStream;
 import io.atleon.spring.AutoConfigureStream;
+import io.atleon.spring.SpringAloStream;
 
 @AutoConfigureStream
-public class MyStream extends SelfConfigurableAloStream {
+public class MyStream extends SpringAloStream {
     ...
 }
 ```
@@ -57,7 +89,7 @@ public class MyStream extends SelfConfigurableAloStream {
 The following instructions show how to separately define and bind `AloStreamConfig` and `AloStream`. This is a lower-level configuration and may be desirable if you want fine-grained control over how your stream and configs are bound.
 
 ### Making AloStreamConfig Discoverable
-Your `AloStreamConfig` classes need to be registered with Spring, which is usually/modernly done with annotations. Atleon provides a custom annotation, `@AutoConfigureStream`, which is used for automatic binding. You can also use `@org.springframework.stereotype.Component` if you want to bind your Config and Stream manually.
+Your `AloStreamConfig` classes need to be registered with Spring, which is conventionally done with annotations. Atleon provides a custom annotation, `@AutoConfigureStream`, which is used for automatic binding. You can also use `@org.springframework.stereotype.Component` if you want to bind your Config and Stream manually.
 
 Example binding using `@AutoConfigureStream`:
 ```java

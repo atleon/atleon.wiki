@@ -11,7 +11,7 @@ public class Example {
             .with(ConnectionFactoryConfigurator.HOST, "localhost")
             .with(ConnectionFactoryConfigurator.PORT, 5672);
         
-        RoutingInitializer.using(configSource.createConnectionFactoryNow())
+        RoutingInitializer.using(configSource::createConnectionNow)
             .addExchangeDeclaration(ExchangeDeclaration.topic("exchange-name"))
             .addQueueDeclaration(QueueDeclaration.named("queue-name"))
             .addQueueBinding(QueueBinding.forQueue("queue-name").toExchange("exchange-name").usingRoutingKey("#"))

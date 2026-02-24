@@ -1,4 +1,4 @@
-Under the hood of [AloFlux](../tree/main/core/src/main/java/io/atleon/core/AloFlux.java), the key abstraction that enables Atleon to receive, process, and observe data is [Alo](../tree/main/core/src/main/java/io/atleon/core/Alo.java).
+Under the hood of [AloFlux](../tree/main/base/core/src/main/java/io/atleon/core/AloFlux.java), the key abstraction that enables Atleon to receive, process, and observe data is [Alo](../tree/main/base/core/src/main/java/io/atleon/core/Alo.java).
 
 Users do not typically need to interact with `Alo` directly, as `AloFlux` enables defining pipelines purely in terms of the type of data referenced by received `Alo` elements. Therefore, this page is largely educational in purpose.
 
@@ -17,12 +17,12 @@ The following animation may help to visualize how acknowledgement of Kafka Recor
   <img src="https://raw.githubusercontent.com/wiki/atleon/atleon/assets/atleon-kafka-acknowledgement.gif" alt="Atleon Kafka Acknowledgement"/>
 </p>
 
-As another example, in the case of RabbitMQ, single message acknowledgement is natively supported, so whenever a `Delivery` is positively acknowledged, it is immediately ack'd back to the RabbitMQ broker(s). Negative acknowledgement for RabbitMQ is configurable, but by default results in emitting the error into the stream. This can be configured to instead "nack" the `Delivery`, resulting in it either being requeued, dropped entirely, or dead-lettered.
+As another example, in the case of RabbitMQ, single message acknowledgement/settlement is natively supported, so whenever a `Delivery` is positively acknowledged, it is immediately settled with an ack back to the RabbitMQ broker(s). Negative acknowledgement for RabbitMQ is configurable, but by default results in emitting the corresponding error into the stream. This can be configured to instead settle (or "nack") the `Delivery` with "requeue" (for imminent future re-processing) or "reject" (causing the message to be dropped entirely or dead-lettered).
 
 ### AloFlux
-Atleon makes most of the handling of `Alo` implicit for developers through `AloFlux`. Much like Project Reactor's [Flux](https://javadoc.io/doc/io.projectreactor/reactor-core/latest/reactor/core/publisher/Flux.html), `AloFlux` allows developers to define logic purely in terms of data items while wrapping those transformations with appropriate operations on `Alo`.
+Atleon makes most handling of `Alo` implicit for developers through `AloFlux`. Much like Project Reactor's [Flux](https://javadoc.io/doc/io.projectreactor/reactor-core/latest/reactor/core/publisher/Flux.html), `AloFlux` allows developers to define logic purely in terms of data items while wrapping those transformations with appropriate operations on `Alo`.
 
 ### AloDecorator
-`Alo` items can be decorated with extra context in order to support decorative functionalities. This is accomplished through [AloDecorator](../tree/main/core/src/main/java/io/atleon/core/AloDecorator.java). This interface is how cross-cutting concerns, like metrics and tracing, are implemented in Atleon. 
+`Alo` items can be decorated with extra context in order to support decorative functionalities. This is accomplished through [AloDecorator](../tree/main/base/core/src/main/java/io/atleon/core/AloDecorator.java). This interface is how cross-cutting concerns, like metrics and tracing, are implemented in Atleon. 
 
-Atleon Receivers allow explicitly providing decorators through [AloDecoratorConfig#DECORATOR_TYPES_CONFIG](../tree/main/core/src/main/java/io/atleon/core/AloDecoratorConfig.java) in their `ConfigSource`. However, if decorators are not explicitly defined, then applicable decorators on the class path are applied using Java's [ServiceLoader SPI](https://docs.oracle.com/javase/8/docs/api/java/util/ServiceLoader.html).
+`Alo` Receivers allow explicitly providing decorators through [AloDecoratorConfig#DECORATOR_TYPES_CONFIG](../tree/main/base/core/src/main/java/io/atleon/core/AloDecoratorConfig.java) in their `ConfigSource`. However, if decorators are not explicitly defined, then applicable decorators on the class path are applied using Java's [ServiceLoader SPI](https://docs.oracle.com/javase/8/docs/api/java/util/ServiceLoader.html).

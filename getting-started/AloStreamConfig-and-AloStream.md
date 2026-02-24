@@ -1,9 +1,9 @@
-The main entry point into Atleon is through [AloStreamConfig](../tree/main/core/src/main/java/io/atleon/core/AloStreamConfig.java) and [AloStream](../tree/main/core/src/main/java/io/atleon/core/AloStream.java).
+The main entry point into infinite streaming with Atleon is through [AloStreamConfig](../tree/main/base/core/src/main/java/io/atleon/core/AloStreamConfig.java) and [AloStream](../tree/main/base/core/src/main/java/io/atleon/core/AloStream.java).
 
 * `AloStreamConfig` is the interface used to configure and build the resources needed to define a message processing pipeline
 * `AloStream` is to be extended and contain the message processing pipeline definition
 
-Separating the pipeline definition from its configuration allows defining a reusable stream that can be dynamically configured. It may also separate the pipeline definition from *how* the resources it needs are sourced, i.e. through a dependency injection. However, when using certain frameworks (like Spring), it is possible to inject dependencies into the `AloStream` itself, and it can therefore be more convenient/intuitive to use `SelfConfigurableAloStream`, which removes the need to define an `AloStreamConfig` separately from your `AloStream`. 
+Separating the pipeline definition from its configuration allows defining a reusable stream that can be dynamically configured. It also separates the pipeline definition from *how* the resources it needs are sourced, i.e. through dependency injection. However, when using certain frameworks (like Spring), it is possible to inject dependencies into the `AloStream` itself, and it can therefore be more convenient/intuitive to use `SelfConfigurableAloStream`, which removes the need to define an `AloStreamConfig` separately from your `AloStream`. 
 
 We'll first walk through the case where `AloStreamConfig` is defined separately from `AloStream`. An example `AloStreamConfig` based on Kafka might look like the following:
 

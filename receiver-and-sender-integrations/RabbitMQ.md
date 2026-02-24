@@ -76,4 +76,4 @@ public class Example {
 
 Once you have an `AloRabbitMQSender`, you can use its `send*` methods to send a single message at a time, send a `Publisher` of `Alo` items referencing RabbitMQ data (which an `AloFlux` is), as well as send `Publisher` of non-`Alo` items. Note that the result of invoking any `send` method is a `Publisher` of [RabbitMQSenderResult](../tree/main/infrastructures/rabbitmq/src/main/java/io/atleon/rabbitmq/RabbitMQSenderResult.java) which must be subscribed to in order for messages to actually be sent.
 
-Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java).
+Note that you **must** use the `sendAlo*` methods of the Sender when sending is done in an `AloFlux` transform. The `Subscriber` for these `Publishers` is typically [DefaultAloSenderResultSubscriber](../tree/main/base/core/src/main/java/io/atleon/core/DefaultAloSenderResultSubscriber.java).
