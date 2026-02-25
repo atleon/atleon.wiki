@@ -110,6 +110,7 @@ public class BoundedConsumptionExample {
     public static void main(String[] args) {
         KafkaReceiverOptions<String, String> options = KafkaReceiverOptions.<String, String>newBuilder()
             .consumerProperty(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .consumerProperty(ConsumerConfig.CLIENT_ID_CONFIG, "example")
             .consumerProperty(ConsumerConfig.GROUP_ID_CONFIG, "my-consumer-group") // Required for stateful consumption
             .consumerProperty(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
             .consumerProperty(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
