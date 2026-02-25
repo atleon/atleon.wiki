@@ -4,6 +4,16 @@ Atleon provides an out-of-the-box integration with [Kafka](https://kafka.apache.
 
 `io.atleon.kafka.KafkaReceiver` provides low-level reactive consumption of Kafka records with various acknowledgement controls. It wraps consumer records as `KafkaReceiverRecord` objects that expose acknowledgement methods.
 
+The following table shows all the **required** configurations for building a `KafkaReceiver`:
+
+| Configuration        | Description                                                                                   | Example                                                      |
+|----------------------|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| `bootstrap.servers`  | A list of host/port pairs to use for establishing the initial connection to the Kafka cluster | `"localhost:9092"`                                           |
+| `client.id`          | An id string used to identify the consumer and to pass to the server when making requests     | `"my-stream"`                                                |
+| `group.id`           | A unique string that identifies the consumer group this client belongs to                     | `"my-application-my-stream"`                                 |
+| `key.deserializer`   | Qualified class name of a Kafka Deserializer used to deserialize ConsumerRecord keys          | `"org.apache.kafka.common.serialization.StringDeserializer"` |
+| `value.deserializer` | Qualified class name of a Kafka Deserializer used to deserialize ConsumerRecord values        | `"org.apache.kafka.common.serialization.StringDeserializer"` |
+
 ### Basic Usage
 
 ```java
@@ -131,6 +141,15 @@ public class BoundedConsumptionExample {
 
 `io.atleon.kafka.KafkaSender` provides low-level reactive production of Kafka records. Records are wrapped as `KafkaSenderRecord` objects and results are emitted as `KafkaSenderResult` objects.
 
+The following table shows all the **required** configurations for building a `KafkaSender`:
+
+| Configuration       | Description                                                                                   | Example                                                    |
+|---------------------|-----------------------------------------------------------------------------------------------|------------------------------------------------------------|
+| `bootstrap.servers` | A list of host/port pairs to use for establishing the initial connection to the Kafka cluster | `"localhost:9092"`                                         |
+| `client.id`         | An id string used to identify the consumer and to pass to the server when making requests     | `"my-stream"`                                              |
+| `key.serializer`    | Qualified class name of a Kafka Serializer used to serialize ProducerRecord keys              | `"org.apache.kafka.common.serialization.StringSerializer"` |
+| `value.serializer`  | Qualified class name of a Kafka Serializer used to serialize ProducerRecord values            | `"org.apache.kafka.common.serialization.StringSerializer"` |
+
 ### Basic Usage
 
 ```java
@@ -145,6 +164,7 @@ public class BasicSenderExample {
     public static void main(String[] args) {
         KafkaSenderOptions<String, String> options = KafkaSenderOptions.<String, String>newBuilder()
             .producerProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .producerProperty(ProducerConfig.CLIENT_ID_CONFIG, "example")
             .producerProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
             .producerProperty(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
             .build();
@@ -278,7 +298,10 @@ import io.atleon.kafka.KafkaSender;
 import io.atleon.kafka.KafkaSenderOptions;
 import io.atleon.kafka.KafkaSenderRecord;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
-import org.apache.kafka.clients.producer.ProducerConfig;import java.util.Collections;import java.util.HashMap;
+import org.apache.kafka.clients.producer.ProducerConfig;
+
+import java.util.Collections;
+import java.util.HashMap;
 
 public class ExactlyOnceProcessingExample {
 
@@ -363,16 +386,6 @@ This setup ensures that your stream processing application achieves exactly-once
 ## `Alo` Kafka Receiver
 Reception of Kafka records can be decorated with Atleon's `Alo` abstraction, which enables transparent management of acknowledgement, propagation of per-element context (metrics, tracing, metadata, etc.), and convenient infrastructure interoperability. In order to receive messages from Kafka, you will need to construct an [AloKafkaReceiver](../tree/main/infrastructures/kafka/src/main/java/io/atleon/kafka/AloKafkaReceiver.java). `AloKafkaReceiver` is backed by a [Kafka Consumer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/KafkaConsumer.html) and can be configured with all of the natively supported configs from [ConsumerConfig](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/consumer/ConsumerConfig.html).
 
-The following table shows all the **required** configurations for building an `AloKafkaReceiver`:
-
-| Configuration        | Description                                                                                   | Example                                                      |
-|----------------------|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------|
-| `bootstrap.servers`  | A list of host/port pairs to use for establishing the initial connection to the Kafka cluster | `"localhost:9092"`                                           |
-| `client.id`          | An id string used to identify the consumer and to pass to the server when making requests     | `"my-stream"`                                                |
-| `group.id`           | A unique string that identifies the consumer group this stream belongs to                     | `"my-application-my-stream"`                                 |
-| `key.deserializer`   | Qualified class name of a Kafka Deserializer used to deserialize ConsumerRecord keys          | `"org.apache.kafka.common.serialization.StringDeserializer"` |
-| `value.deserializer` | Qualified class name of a Kafka Deserializer used to deserialize ConsumerRecord values        | `"org.apache.kafka.common.serialization.StringDeserializer"` |
-
 Example construction of `AloKafkaRecevier`:
 ```java
 import io.atleon.kafka.AloKafkaReceiver;
@@ -398,15 +411,6 @@ Once you have an `AloKafkaReceiver`, you can use any of its `receive*` methods t
 
 ## `Alo` Kafka Sender
 You can send `Alo` decorated records to Kafka using [AloKafkaSender](../tree/main/infrastructures/kafka/src/main/java/io/atleon/kafka/AloKafkaSender.java). `AloKafkaSender` is backed by a [Kafka Producer](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/producer/KafkaProducer.html) and can be configured with all the natively supported configs from [ProducerConfig](https://javadoc.io/doc/org.apache.kafka/kafka-clients/latest/org/apache/kafka/clients/producer/ProducerConfig.html).
-
-The following table shows all the **required** configurations for building an `AloKafkaSender`:
-
-| Configuration       | Description                                                                                   | Example                                                    |
-|---------------------|-----------------------------------------------------------------------------------------------|------------------------------------------------------------|
-| `bootstrap.servers` | A list of host/port pairs to use for establishing the initial connection to the Kafka cluster | `"localhost:9092"`                                         |
-| `client.id`         | An id string used to identify the consumer and to pass to the server when making requests     | `"my-stream"`                                              |
-| `key.serializer`    | Qualified class name of a Kafka Serializer used to serialize ProducerRecord keys              | `"org.apache.kafka.common.serialization.StringSerializer"` |
-| `value.serializer`  | Qualified class name of a Kafka Serializer used to serialize ProducerRecord values            | `"org.apache.kafka.common.serialization.StringSerializer"` |
 
 Example construction of `AloKafkaSender`:
 ```java
