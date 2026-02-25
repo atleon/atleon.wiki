@@ -252,6 +252,7 @@ public class TransactionalSenderExample {
     public static void main(String[] args) {
         KafkaSenderOptions<String, String> options = KafkaSenderOptions.<String, String>newBuilder()
             .producerProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .producerProperty(ProducerConfig.CLIENT_ID_CONFIG, "example")
             .producerProperty(ProducerConfig.TRANSACTIONAL_ID_CONFIG, "my-transaction-id")
             .producerProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
             .producerProperty(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
@@ -314,6 +315,7 @@ public class ExactlyOnceProcessingExample {
         // 1. Configure transactional producer
         KafkaSenderOptions<String, String> senderOptions = KafkaSenderOptions.<String, String>newBuilder()
             .producerProperty(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .producerProperty(ProducerConfig.CLIENT_ID_CONFIG, "example")
             .producerProperty(ProducerConfig.TRANSACTIONAL_ID_CONFIG, "my-transactional-id")
             .producerProperty(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
             .producerProperty(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class)
@@ -324,6 +326,7 @@ public class ExactlyOnceProcessingExample {
         // 2. Configure consumer
         KafkaReceiverOptions<String, String> receiverOptions = KafkaReceiverOptions.<String, String>newBuilder()
             .consumerProperty(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092")
+            .consumerProperty(ConsumerConfig.CLIENT_ID_CONFIG, "example")
             .consumerProperty(ConsumerConfig.GROUP_ID_CONFIG, "my-processor-group")
             .consumerProperty(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
             .consumerProperty(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class)
