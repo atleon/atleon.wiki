@@ -2,7 +2,7 @@ Atleon provides an out-of-the-box integration with [Kafka](https://kafka.apache.
 
 ## Low-Level KafkaReceiver
 
-`io.atleon.kafka.KafkaReceiver` provides low-level reactive consumption of Kafka records with various acknowledgment controls. It wraps consumer records as `KafkaReceiverRecord` objects that expose acknowledgment methods.
+`io.atleon.kafka.KafkaReceiver` provides low-level reactive consumption of Kafka records with various acknowledgement controls. It wraps consumer records as `KafkaReceiverRecord` objects that expose acknowledgement methods.
 
 ### Basic Usage
 
@@ -25,7 +25,7 @@ public class BasicReceiverExample {
 
         KafkaReceiver<String, String> receiver = KafkaReceiver.create(options);
 
-        // Manual acknowledgment - you control when records are acknowledged
+        // Manual acknowledgement - you control when records are acknowledged
         receiver.receiveManual(Collections.singletonList("my-topic"))
             .subscribe(record -> {
                 // Process the record
@@ -37,7 +37,7 @@ public class BasicReceiverExample {
 }
 ```
 
-### Error Handling with Negative Acknowledgment
+### Error Handling with Negative Acknowledgement
 
 ```java
 public class ErrorHandlingReceiverExample {
@@ -52,7 +52,7 @@ public class ErrorHandlingReceiverExample {
                     processRecord(record.consumerRecord().value());
                     record.acknowledge(); // Success
                 } catch (Exception e) {
-                    // Negative acknowledgment causes error and reprocessing
+                    // Negative acknowledgement causes error and reprocessing
                     record.nacknowledge(e);
                 }
             }) // Can use other failure-recovery operators here, like retry or onErrorResume
@@ -61,9 +61,9 @@ public class ErrorHandlingReceiverExample {
 }
 ```
 
-### Auto-Acknowledgment Mode
+### Auto-Acknowledgement Mode
 
-For simple use cases where you don't need manual control over acknowledgments:
+For simple use cases where you don't need manual control over acknowledgements:
 
 ```java
 import java.util.function.Function;
@@ -77,7 +77,7 @@ public class AutoAckReceiverExample {
 
         KafkaReceiver<String, String> receiver = KafkaReceiver.create(options);
 
-        // Auto acknowledgment - records are automatically acknowledged after emission
+        // Auto acknowledgement - records are automatically acknowledged after emission
         receiver.receiveAutoAck(Collections.singletonList("my-topic"))
             .concatMap(Function.identity())
             .subscribe(record -> {
@@ -356,7 +356,7 @@ public class ExactlyOnceProcessingExample {
 1. **Transaction Coordination**: `sender.txManager()` provides a transaction manager that enables external coordination of transaction lifecycle
 2. **Atomic Operations**: When you use `receiveTxManual()`, each batch of consumed records and their corresponding produced records are processed within a single transaction.
 3. **Offset Management**: Consumer offsets are sent to the transaction using `sendOffsets()` and only committed when the transaction succeeds.
-4. **Failure Handling**: If any part of the processing fails (record transformation, sending, or acknowledgment), the entire transaction is aborted, and no offsets are committed.
+4. **Failure Handling**: If any part of the processing fails (record transformation, sending, or acknowledgement), the entire transaction is aborted, and no offsets are committed.
 
 This setup ensures that your stream processing application achieves exactly-once semantics: each input record is processed exactly once, and the corresponding output records are produced exactly once, even in the presence of failures and restarts.
 
@@ -435,6 +435,44 @@ Note that you **must** use the `sendAlo*` methods of the Sender when sending is 
 ## Advanced Usage
 
 The following options are available for advanced client usage/configurations.
+
+### Configuring with Spring Boot KafkaProperties
+
+If you are accustomed to using Spring Boot's [KafkaProperties](https://docs.spring.io/spring-boot/api/java/org/springframework/boot/kafka/autoconfigure/KafkaProperties.html) to configure your Kafka clients, the following example shows how you can use beans of that type to help construct Atleon clients:
+
+```java
+import io.atleon.kafka.AloKafkaReceiver;
+import io.atleon.kafka.KafkaConfigSource;
+import io.atleon.kafka.KafkaReceiver;
+import io.atleon.kafka.KafkaReceiverOptions;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.springframework.boot.autoconfigure.kafka.KafkaProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class KafkaPropertiesExample {
+    @Bean
+    public KafkaReceiver<String, String> kafkaReceiver(KafkaProperties kafkaProperties) {
+        KafkaReceiverOptions<String, String> options = KafkaReceiverOptions.<String, String>newBuilder()
+            .consumerProperties(kafkaProperties.buildConsumerProperties())
+            .consumerProperty(ConsumerConfig.KEY_DESERIALIZER_CONFIG, StringDeserializer.class.getName())
+            .consumerProperty(ConsumerConfig.VALUE_DESERIALIZER_CONFIG, StringDeserializer.class.getName())
+            .build();
+        return KafkaReceiver.create(options);
+    }
+
+    @Bean
+    public AloKafkaReceiver<String, String> buildAloKafkaReceiver(KafkaProperties kafkaProperties) {
+        return KafkaConfigSource.useClientIdAsName()
+            .withAll(kafkaProperties.buildConsumerProperties())
+            .with(ConsumerConfig.KEY_DESERIALIZER_CONFIG, StringDeserializer.class.getName())
+            .with(ConsumerConfig.VALUE_DESERIALIZER_CONFIG, StringDeserializer.class.getName())
+            .as(AloKafkaReceiver::create);
+    }
+}
+```
 
 ### Authenticating with (m)TLS/SSL
 

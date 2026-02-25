@@ -27,4 +27,11 @@ The following table gives a high level comparison between aspects of the two typ
 | Configuration type                  | `*ReceiverOptions`, `*SenderOptions` | `*ConfigSource`                |
 | Observability decoration            | Manual/Explicit                      | Configurable/Automatable       |
 
+In summary, Atleon's high-level client APIs primarily add advantages over the low-level APIs by adopting a consistent (but thin) layer of abstraction (`Alo` and `AloFlux`) over native infrastructure behavior, particularly the behavior of acknowledgement (both positive and negative). This layer of abstraction and the conventions established around it provide several key benefits:
+
+- Reduction of boilerplate code, mostly concerning acknowledgement and context propagation
+- Ability to implement fluent connections between (possibly highly disparate) messaging infrastructures
+- Enable consistent observability (logs, metrics, distributed tracing) across supported infrastructures
+- Pure property-based configuration, easing integration into application frameworks
+
 Each supported infrastructure has a subsection in this wiki detailing usage of both the corresponding low-level and high-level client APIs. 
