@@ -111,6 +111,8 @@ public class MyStream extends AloStream<MyStreamConfig> {
 ```
 The grouping in our case is through `groupByStringHash`. This operator extracts the String value of each ConsumerRecord's key and hashes it in to one of a configurable number (`config.getConcurrency()`) of processing "rails". Grouping results in a `GroupFlux` which has convenience methods for applying operators on each inner `GroupedFlux`, which are prefixed with `inner`.
 
+Note that all `groupBy` methods on `AloFlux` require specifying a "cardinality". This is made necessary due to the intended convention of applying `flatMapAlo` later in the pipeline definition. This ultimately prevents users from having to track and specify the "concurrency" in more than one place (once in the `groupBy` operator and again when calling `flatMap`).
+
 The previous example assumed an application service that returns a reactive type. The following shows what's necessary to correct the `transform` method for invoking a blocking I/O signature (`String transform(String message);`):
 
 ```java
