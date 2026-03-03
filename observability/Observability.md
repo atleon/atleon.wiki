@@ -19,7 +19,8 @@ For example, to have your message processing automatically instrumented with met
 ### Supported Observation
 Atleon provides out-of-the-box integrations with certain popular observability libraries:
 
-| Library                    | Metrics | Tracing |
-|----------------------------|:-------:|:-------:|
-| [Micrometer](Micrometer)   |    ✅    |    ❌    |
-| [Opentracing](Opentracing) |    ❌    |    ✅    |
+| Library                        | Metrics | Tracing |
+|--------------------------------|:-------:|:-------:|
+| [Micrometer](Micrometer)       |    ✅   |    ❌   |
+| [Opentracing](Opentracing)     |    ❌   |    ✅   |
+| [Opentelemetry](Opentelemetry) |    ❌   |    ✅   |
