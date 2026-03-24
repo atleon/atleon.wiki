@@ -6,6 +6,7 @@
   * [ConfigSource](ConfigSource)
   * [Error Handling, Delegation, and Deadlettering](Error-Handling,-Delegation,-and-Deadlettering)
   * [Dynamic Start-Stop](Dynamic-StartStop)
+  * [Dynamic Throughput Limiting](Dynamic-Throughput-Limiting)
   * [AloContext](AloContext)
 * [**Receiver and Sender Integrations**](Receiver-and-Sender-Integrations)
   * [Kafka](Kafka)
