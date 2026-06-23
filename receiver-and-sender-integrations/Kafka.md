@@ -139,6 +139,41 @@ public class BoundedConsumptionExample {
 }
 ```
 
+### Offset Tracking
+
+When consuming with a `group.id`, the `KafkaReceiver` periodically commits offsets back to Kafka so that, after a restart or rebalance, consumption resumes from where processing last left off. Regardless of strategy, the *committable* offset for a partition only ever advances to the highest **contiguously acknowledged** offset: In-flight records are acknowledged through an in-order queue, so an acknowledgement that occurs on an as-yet-unacknowledged predecessor does not move the commit position past that gap. This is what provides at-least-once delivery.
+
+What differs between strategies is *what else* is tracked alongside that committable offset, and whether a native commit happens at all. The strategy is selected on `KafkaReceiverOptions.Builder` and defaults to simple:
+
+```java
+KafkaReceiverOptions<String, String> options = KafkaReceiverOptions.<String, String>newBuilder()
+    .consumerProperties(consumerProperties)
+    .simpleOffsetTracking()                    // The default
+    // .commitlessOffsetTracking()             // Stateless; never commits
+    // .acknowledgedAheadOfCommitOffsetTracking() // Records ahead-of-committable acks in commit metadata
+    .build();
+```
+
+#### Simple
+
+The default strategy. The committable (highest contiguously acknowledged) offset is committed natively to Kafka with blank metadata. No record is ever prohibited from processing, and offsets acknowledged *ahead* of a gap are not recorded anywhere. This is standard at-least-once consumption: on a restart or rebalance, every record after the last committed offset is reprocessed — including any records that had already been acknowledged out of order ahead of the committed position.
+
+#### Commitless
+
+Effectively stateless consumption — offsets are *never* committed to Kafka. This is distinct from committing blank metadata; Native commitment is skipped entirely. It is useful for ephemeral or bounded/snapshot consumption (see [Bounded Consumption](#bounded-consumption) above), or when offset position is managed outside of Kafka. Because nothing is persisted, a restarting consumer begins from whatever its `auto.offset.reset` policy (or externally seeked position) dictates rather than from prior progress.
+
+#### Acknowledged Ahead of Commit
+
+Like the simple strategy, the committable offset still only advances to the highest contiguously acknowledged offset, and that offset is committed natively. The difference is that offsets which have been acknowledged *ahead* of that contiguous boundary are additionally recorded and serialized into the commit's metadata. On reassignment, that metadata is decoded and used to prohibit processing of those offsets — already-acknowledged records ahead of the commit are skipped (auto-acknowledged without re-emission) rather than reprocessed.
+
+This preserves at-least-once durability at the commit boundary while reducing redundant reprocessing when acknowledgement is highly concurrent and/or out-of-order (e.g. processing fanned out over `flatMap`) and reprocessing is expensive. It is *not* exactly-once: Records up to and including the contiguous commit boundary can still be reprocessed after an ungraceful stop. If interested in exactly-once, see [Exactly-Once Processing Semantics](#exactly-once-processing-semantics).
+
+Implementation, per partition (`OffsetTracker.AcknowledgedAheadOfCommit`):
+
+- Each acknowledgement is buffered through a serialized queue. At commit time, buffered offsets are merged into a running set of offsets-ahead-of-commit, discarding any at or below the new commit offset (they are now durably committed and no longer need tracking).
+- That set is an `Offsets` collection: a range-compressed sorted set that stores runs of consecutive offsets as ranges, so memory and the encoded size stay proportional to the number of *gaps* rather than the number of offsets. This suits the expected mostly-contiguous shape of acknowledged offsets.
+- The set is serialized into the partition's commit metadata, bounded by `metadataMaxBytes` (default `4096`, matching Kafka's `offset.metadata.max.bytes` default). On (re)assignment the committed metadata is decoded back into the set, and `prohibitsProcessing(offset)` returns `true` for any offset it contains.
+
 ## Low-Level KafkaSender
 
 `io.atleon.kafka.KafkaSender` provides low-level reactive production of Kafka records. Records are wrapped as `KafkaSenderRecord` objects and results are emitted as `KafkaSenderResult` objects.
