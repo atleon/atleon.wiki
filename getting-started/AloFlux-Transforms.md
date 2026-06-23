@@ -229,6 +229,36 @@ public class MyStream extends AloStream<MyStreamConfig> {
 }
 ```
 
+### Per-Key Concurrency
+The `groupByStringHash` approach shown above distributes processing across a *fixed* number of "rails" by hashing each element's key. That works well when keys are plentiful and evenly distributed, but it has two consequences worth calling out: Unrelated keys that happen to hash to the same rail will contend for that rail, and a single slow key can head-of-line block every other key sharing its rail.
+
+When you want true *per-key* concurrency — each distinct key processed independently and in order, with no two distinct keys ever sharing a rail — use `groupByWithAutoComplete`:
+
+```java
+public class MyStream extends AloStream<MyStreamConfig> {
+
+    @Override
+    public Disposable startDisposable(MyStreamConfig config) {
+        AloKafkaSender<String, String> sender = config.buildKafkaMessageSender();
+        Scheduler scheduler = newBoundedElasticScheduler(config.getConcurrency());
+
+        return config.buildKafkaMessageReceiver()
+            .receiveAloRecords(config.getSourceTopic())
+            .groupByWithAutoComplete(ConsumerRecord::key, config.getConcurrency())
+            .innerPublishOn(scheduler)
+            .innerMap(record -> config.getService().transform(record.value()))
+            .flatMapAlo(sender.sendAloValues(config.getDestinationTopic(), message -> message.substring(0, 1)))
+            .resubscribeOnError(config.name())
+            .doAllFinally(sender::close, __ -> scheduler.dispose())
+            .subscribe(new DefaultAloSenderResultSubscriber<>());
+    }
+}
+```
+
+Unlike the hash-based `groupBy` operators, which rely on Reactor's `Flux#groupBy` and therefore retain every group for the lifetime of the source, `groupByWithAutoComplete` emits a dedicated `AloGroupedFlux` per distinct key and automatically completes that group once every in-flight element routed to it has signaled completion (via positive or negative acknowledgement). If the same key is observed again after its group has completed, a fresh group is emitted for it. Because per-group resources are released as soon as a group quiesces, this operator is suitable for streams with **high or unbounded key cardinality** — exactly the situation where a fixed set of rails would either over-subscribe or starve.
+
+An important argument to `groupByWithAutoComplete` is `concurrency`: The number of groups (keys) that may be consumed concurrently by the terminating `flatMapAlo`. It does *not* bound the number of distinct keys observed at the source. As such, downstream group operators must not restrict request count in an absolute manner — They should request unbounded, or keep requesting as long as elements are emitted into a group (the `inner*` operators do this). Otherwise, elements can be dropped without ever being processed/acknowledged, which can hang the stream.
+
 ### Terminal (Non-Sending) Transforms
 In many cases, the transform you want to apply may not require sending any form of "result" to another message broker. This is typically the case if/when the transform just needs to interact with some other resource (like another application, data store, etc.), and the transform/processing is done after completing that interaction. The signature for such an application service to delegate to would not return anything, or return a nil type, like `Void`.
 
