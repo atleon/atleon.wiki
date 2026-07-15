@@ -20,5 +20,6 @@
   * [Spring](Spring)
 * [**Observability**](Observability)
   * [Micrometer](Micrometer)
+  * [Opentelemetry](Opentelemetry)
   * [Opentracing](Opentracing)
 * [**Best Practices**](Best-Practices)
