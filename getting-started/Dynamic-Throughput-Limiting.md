@@ -9,7 +9,7 @@ Throughput limiting is driven by a `Publisher<Rate>` that emits dynamic limit up
 - **Infinite** - Throughput limiting is effectively disabled
 - **Empty** (no emissions from the limit publisher) - The stream runs with permanently unlimited throughput
 
-The underlying implementation uses a [bucket4j](https://github.com/bucket4j/bucket4j) token-based algorithm for smooth, non-blocking throughput limiting.
+The underlying implementation uses a token bucket algorithm with continuous (rather than discrete) replenishment, resulting in smooth, non-blocking throughput limiting with no third party dependencies.
 
 ## AloFlux: `limitThroughput`
 
