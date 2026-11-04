@@ -139,6 +139,35 @@ public class BoundedConsumptionExample {
 }
 ```
 
+### Acknowledgement Queueing
+
+Kafka records can finish processing out of order, especially when a stream processes records concurrently. Each topic-partition has an acknowledgement queue in receive order. Completing a later record leaves its acknowledgement pending until every earlier in-flight record in that partition has completed. The queue then executes eligible acknowledgement callbacks in order. This prevents the committable offset from advancing past a gap; records in other partitions have independent queues.
+
+For example, if offsets 10, 11, and 12 are received in that order, acknowledging 11 and 12 first does not make 12 committable. When 10 is acknowledged, the queue can advance through all three. Queueing controls when acknowledgement callbacks run; [offset tracking](#offset-tracking) controls what offset state is retained and committed to Kafka.
+
+The `AcknowledgementQueueMode` determines how the queue executes completed acknowledgements and when completion frees capacity for more upstream records:
+
+| Mode | Acknowledgement execution | Upstream demand |
+|------|---------------------------|-----------------|
+| `STRICT` (default) | Executes every acknowledgement callback in receive order. | Completion frees capacity when the queue drains the record. |
+| `COMPACT` | May coalesce consecutive successful acknowledgements, executing only the latest callback in a run. Negative acknowledgements are still executed. | Completion frees capacity as records are drained or coalesced. |
+| `COMPACT_EAGER` | Uses the same compaction as `COMPACT`. | Each record's completion frees capacity immediately, even if its acknowledgement callback is still waiting behind an earlier record. |
+
+All three modes preserve the contiguous offset boundary. Compaction reduces callback executions when records complete out of order, but it also changes how many completed offsets are counted toward a batch-size-triggered commit. If using a compact mode, prefer time-based commit triggering. With `COMPACT_EAGER`, upstream consumption can continue while completed acknowledgements are waiting behind a gap, so size the in-flight limit with that behavior in mind.
+
+Set the mode on the low-level receiver through `KafkaReceiverOptions.Builder.acknowledgementQueueMode(...)`, or on `AloKafkaReceiver` through `kafka.receiver.acknowledgement.queue.mode`:
+
+```java
+KafkaReceiverOptions<String, String> options = KafkaReceiverOptions.<String, String>newBuilder()
+    .consumerProperties(consumerProperties)
+    .acknowledgementQueueMode(AcknowledgementQueueMode.COMPACT)
+    .build();
+
+KafkaConfigSource configSource = KafkaConfigSource.useClientIdAsName()
+    // Add the Kafka consumer properties needed by your receiver.
+    .with(AloKafkaReceiver.ACKNOWLEDGEMENT_QUEUE_MODE_CONFIG, "COMPACT");
+```
+
 ### Offset Tracking
 
 When consuming with a `group.id`, the `KafkaReceiver` periodically commits offsets back to Kafka so that, after a restart or rebalance, consumption resumes from where processing last left off. Regardless of strategy, the *committable* offset for a partition only ever advances to the highest **contiguously acknowledged** offset: In-flight records are acknowledged through an in-order queue, so an acknowledgement that occurs on an as-yet-unacknowledged predecessor does not move the commit position past that gap. This is what provides at-least-once delivery.
